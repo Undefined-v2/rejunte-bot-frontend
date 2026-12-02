@@ -23,4 +23,5 @@ export interface FavoriteRecipe {
   id: string;
   recipe: Recipe;
   savedAt: number;
+  withoutUserIngredients?: boolean;
 }

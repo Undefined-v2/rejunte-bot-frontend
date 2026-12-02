@@ -123,4 +123,26 @@ describe("RecipeCard", () => {
       )
     ).toBeInTheDocument();
   });
+
+  it("muestra 'Vas a necesitar' y oculta 'Te falta' y '¡Tenés todo!' cuando se pide un plato sin ingredientes propios", () => {
+    const recipe: Recipe = {
+      name: "Pizza casera",
+      description: null,
+      timeMinutes: 60,
+      difficulty: "fácil",
+      servings: 4,
+      usedIngredients: ["500 g de harina", "300 g de muzzarella"],
+      missingIngredients: [],
+      steps: ["Amasar", "Hornear"],
+      healthyAlternative: false,
+      nutrition: null,
+    };
+
+    render(<RecipeCard recipe={recipe} withoutUserIngredients />);
+
+    expect(screen.getByText("Vas a necesitar")).toBeInTheDocument();
+    expect(screen.queryByText("Usás")).not.toBeInTheDocument();
+    expect(screen.queryByText("Te falta")).not.toBeInTheDocument();
+    expect(screen.queryByText("¡Tenés todo!")).not.toBeInTheDocument();
+  });
 });

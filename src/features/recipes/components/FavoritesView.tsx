@@ -8,7 +8,7 @@ import { RecipeCard } from "./RecipeCard";
 interface FavoritesViewProps {
   favorites: FavoriteRecipe[];
   onBackToChats: () => void;
-  onToggleFavorite: (recipe: Recipe) => void;
+  onToggleFavorite: (recipe: Recipe, withoutUserIngredients?: boolean) => void;
 }
 
 export function FavoritesView({
@@ -65,8 +65,11 @@ export function FavoritesView({
                 key={fav.id}
                 recipe={fav.recipe}
                 defaultCollapsed={favorites.length > 1}
+                withoutUserIngredients={Boolean(fav.withoutUserIngredients)}
                 isFavorite
-                onToggleFavorite={onToggleFavorite}
+                onToggleFavorite={(r) =>
+                  onToggleFavorite(r, Boolean(fav.withoutUserIngredients))
+                }
               />
             ))}
           </div>

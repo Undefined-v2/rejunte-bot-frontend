@@ -15,7 +15,7 @@ interface AssistantMessageProps {
   onStartRecording?: () => void;
   onFocusInput?: () => void;
   isRecipeFavorite?: (recipe: Recipe) => boolean;
-  onToggleFavorite?: (recipe: Recipe) => void;
+  onToggleFavorite?: (recipe: Recipe, withoutUserIngredients?: boolean) => void;
 }
 
 export function AssistantMessage({
@@ -34,6 +34,8 @@ export function AssistantMessage({
   const msgId = useId();
   const collapseSteps = response.recipes.length > 1;
   const showInteractiveActions = isLastMessage && !isSending;
+  const withoutUserIngredients =
+    response.kind === "recipes" && response.ingredients.length === 0;
 
   return (
     <div
@@ -134,8 +136,13 @@ export function AssistantMessage({
                 key={`${msgId}-recipe-${index}-${recipe.name}`}
                 recipe={recipe}
                 defaultCollapsed={collapseSteps}
+                withoutUserIngredients={withoutUserIngredients}
                 isFavorite={isRecipeFavorite ? isRecipeFavorite(recipe) : false}
-                onToggleFavorite={onToggleFavorite}
+                onToggleFavorite={
+                  onToggleFavorite
+                    ? (r) => onToggleFavorite(r, withoutUserIngredients)
+                    : undefined
+                }
               />
             ))}
           </div>

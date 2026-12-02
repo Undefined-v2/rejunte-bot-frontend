@@ -72,24 +72,35 @@ export function useFavoriteRecipes() {
     [favorites]
   );
 
-  const toggleFavorite = useCallback((recipe: Recipe) => {
-    const id = getRecipeFavoriteId(recipe);
-    updateFavorites((prev) => {
-      const exists = prev.some((fav) => fav.id === id);
-      if (exists) {
-        return prev.filter((fav) => fav.id !== id);
-      }
-      // Save an independent copy so deleting any conversation never affects favorites
-      const copy: Recipe = {
-        ...recipe,
-        usedIngredients: [...recipe.usedIngredients],
-        missingIngredients: [...recipe.missingIngredients],
-        steps: [...recipe.steps],
-        nutrition: recipe.nutrition ? { ...recipe.nutrition } : null,
-      };
-      return [{ id, recipe: copy, savedAt: Date.now() }, ...prev];
-    });
-  }, []);
+  const toggleFavorite = useCallback(
+    (recipe: Recipe, withoutUserIngredients = false) => {
+      const id = getRecipeFavoriteId(recipe);
+      updateFavorites((prev) => {
+        const exists = prev.some((fav) => fav.id === id);
+        if (exists) {
+          return prev.filter((fav) => fav.id !== id);
+        }
+        // Save an independent copy so deleting any conversation never affects favorites
+        const copy: Recipe = {
+          ...recipe,
+          usedIngredients: [...recipe.usedIngredients],
+          missingIngredients: [...recipe.missingIngredients],
+          steps: [...recipe.steps],
+          nutrition: recipe.nutrition ? { ...recipe.nutrition } : null,
+        };
+        return [
+          {
+            id,
+            recipe: copy,
+            savedAt: Date.now(),
+            withoutUserIngredients,
+          },
+          ...prev,
+        ];
+      });
+    },
+    []
+  );
 
   const removeFavorite = useCallback((id: string) => {
     updateFavorites((prev) => prev.filter((fav) => fav.id !== id));

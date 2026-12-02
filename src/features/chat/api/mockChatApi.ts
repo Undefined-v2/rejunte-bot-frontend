@@ -98,6 +98,49 @@ export const mockChatApi: ChatApiClient = {
       message: "Escribiendo la receta 1…",
     });
 
+    if (normalized.includes("pizza") && files.length === 0) {
+      await delay(750, signal);
+      return {
+        conversationId: nextConversationId,
+        kind: "recipes",
+        message:
+          "¡Dale! Para hacer pizza casera vas a necesitar harina, levadura, agua, salsa de tomate y muzzarella.",
+        ingredients: [],
+        uncertainIngredients: [],
+        recipes: [
+          {
+            name: "Pizza casera",
+            description: "Masa aireada con piso crocante y muzzarella bien fundida.",
+            timeMinutes: 60,
+            difficulty: "fácil",
+            servings: 4,
+            usedIngredients: [
+              "500 g de harina",
+              "25 g de levadura",
+              "300 ml de agua",
+              "1 cucharadita de sal",
+              "200 g de salsa de tomate",
+              "300 g de muzzarella",
+            ],
+            missingIngredients: [],
+            steps: [
+              "Disolvé la levadura en agua tibia, sumá la harina y la sal, y amasá 8 minutos.",
+              "Dejá levar tapada 35 minutos hasta duplicar el volumen.",
+              "Estirá en pizzera aceitada, agregá salsa y muzzarella, y horneá a fuego fuerte 15 minutos.",
+            ],
+            healthyAlternative: false,
+            nutrition: {
+              calories: 520,
+              carbsGrams: 64,
+              proteinGrams: 22,
+              glutenFree: false,
+              taccNote: "Con TACC (lleva harina de trigo)",
+            },
+          },
+        ],
+      };
+    }
+
     if (normalized.includes("sin horno")) {
       await delay(750, signal);
       return {

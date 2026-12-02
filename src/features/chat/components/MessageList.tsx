@@ -22,7 +22,7 @@ interface MessageListProps {
   onStartRecording: () => void;
   onFocusInput: () => void;
   isRecipeFavorite: (recipe: Recipe) => boolean;
-  onToggleFavorite: (recipe: Recipe) => void;
+  onToggleFavorite: (recipe: Recipe, withoutUserIngredients?: boolean) => void;
 }
 
 export function MessageList({

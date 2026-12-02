@@ -7,11 +7,15 @@ import type { Recipe } from "../types";
 interface RecipeCardProps {
   recipe: Recipe;
   defaultCollapsed?: boolean;
+  withoutUserIngredients?: boolean;
   isFavorite?: boolean;
   onToggleFavorite?: (recipe: Recipe) => void;
 }
 
-function formatRecipeAsText(recipe: Recipe): string {
+function formatRecipeAsText(
+  recipe: Recipe,
+  withoutUserIngredients: boolean
+): string {
   const meta: string[] = [];
   if (recipe.timeMinutes !== null) meta.push(`${recipe.timeMinutes} min`);
   if (recipe.difficulty) meta.push(recipe.difficulty);
@@ -48,7 +52,7 @@ function formatRecipeAsText(recipe: Recipe): string {
   }
 
   if (recipe.usedIngredients.length > 0) {
-    lines.push("", "Usás:");
+    lines.push("", withoutUserIngredients ? "Vas a necesitar:" : "Usás:");
     for (const item of recipe.usedIngredients) {
       lines.push(`- ${item}`);
     }
@@ -59,7 +63,7 @@ function formatRecipeAsText(recipe: Recipe): string {
     for (const item of recipe.missingIngredients) {
       lines.push(`- ${item}`);
     }
-  } else {
+  } else if (!withoutUserIngredients) {
     lines.push("", "¡Tenés todo!");
   }
 
@@ -74,6 +78,7 @@ function formatRecipeAsText(recipe: Recipe): string {
 export function RecipeCard({
   recipe,
   defaultCollapsed = false,
+  withoutUserIngredients = false,
   isFavorite = false,
   onToggleFavorite,
 }: RecipeCardProps) {
@@ -83,7 +88,9 @@ export function RecipeCard({
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(formatRecipeAsText(recipe));
+      await navigator.clipboard.writeText(
+        formatRecipeAsText(recipe, withoutUserIngredients)
+      );
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -296,12 +303,12 @@ export function RecipeCard({
         </div>
       )}
 
-      {/* Ingredients: clean inline list for "Usás" (with the recipe's amounts), highlighted pills only for "Te falta" */}
-      <div className="mt-3 border-t border-[var(--border-hairline)] pt-2.5">
+      {/* Ingredients: "Vas a necesitar" when requested without user ingredients, otherwise "Usás" + "Te falta" */}
+      <div className="mt-3.5 border-t border-[var(--border-hairline)] pt-3">
         {recipe.usedIngredients.length > 0 && (
           <div>
-            <p className="text-[12px] font-bold text-[var(--ink-primary)]">
-              Usás
+            <p className="text-[13.5px] font-bold text-[var(--ink-primary)]">
+              {withoutUserIngredients ? "Vas a necesitar" : "Usás"}
             </p>
             <ul className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[15px] leading-relaxed text-[var(--ink-secondary)]">
               {recipe.usedIngredients.map((item, index) => (
@@ -324,29 +331,31 @@ export function RecipeCard({
           </div>
         )}
 
-        <div className={recipe.usedIngredients.length > 0 ? "mt-3" : ""}>
-          {recipe.missingIngredients.length === 0 ? (
-            <p className="inline-block rounded-pill bg-[var(--bubble-out)] px-3 py-0.5 text-[13.5px] font-semibold text-[var(--ink-primary)]">
-              ¡Tenés todo!
+        {recipe.missingIngredients.length > 0 ? (
+          <div className={recipe.usedIngredients.length > 0 ? "mt-3" : ""}>
+            <p className="text-[13.5px] font-bold text-[var(--accent-warm)]">
+              Te falta
             </p>
-          ) : (
-            <div>
-              <p className="text-[13.5px] font-bold text-[var(--accent-warm)]">
-                Te falta
+            <ul className="mt-1.5 flex flex-wrap gap-1.5">
+              {recipe.missingIngredients.map((item, index) => (
+                <li
+                  key={`${cardId}-missing-${index}-${item}`}
+                  className="rounded-pill border border-[var(--accent-warm-border)] bg-[var(--accent-warm-bg)] px-3 py-0.5 text-[13.5px] font-medium text-[var(--accent-warm)]"
+                >
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          !withoutUserIngredients && (
+            <div className={recipe.usedIngredients.length > 0 ? "mt-3" : ""}>
+              <p className="inline-block rounded-pill bg-[var(--bubble-out)] px-3 py-0.5 text-[13.5px] font-semibold text-[var(--ink-primary)]">
+                ¡Tenés todo!
               </p>
-              <ul className="mt-1.5 flex flex-wrap gap-1.5">
-                {recipe.missingIngredients.map((item, index) => (
-                  <li
-                    key={`${cardId}-missing-${index}-${item}`}
-                    className="rounded-pill border border-[var(--accent-warm-border)] bg-[var(--accent-warm-bg)] px-3 py-0.5 text-[13.5px] font-medium text-[var(--accent-warm)]"
-                  >
-                    {item}
-                  </li>
-                ))}
-              </ul>
             </div>
-          )}
-        </div>
+          )
+        )}
       </div>
 
       {/* Steps */}
