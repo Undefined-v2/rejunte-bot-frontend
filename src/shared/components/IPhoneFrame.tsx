@@ -8,7 +8,7 @@ export function IPhoneFrame({ children }: IPhoneFrameProps) {
   return (
     <div className="relative flex h-dvh w-full flex-col md:h-auto md:w-auto">
       {/* Desktop iPhone hardware frame */}
-      <div className="relative flex h-full w-full flex-col md:h-[min(900px,calc(100dvh-2rem))] md:w-[448px] md:rounded-[54px] md:bg-[var(--iphone-bezel)] md:p-[11px] md:shadow-[0_32px_70px_-24px_rgba(24,32,27,0.34),0_6px_18px_-6px_rgba(24,32,27,0.16),inset_0_0_0_1.5px_var(--iphone-rim)]">
+      <div className="relative flex h-full w-full flex-col md:h-[min(960px,calc(100dvh-1.5rem))] md:w-[min(520px,calc(100vw-2rem))] lg:w-[500px] xl:w-[540px] md:rounded-[50px] md:bg-[var(--iphone-bezel)] md:p-[9px] md:shadow-[0_32px_70px_-24px_rgba(24,32,27,0.34),0_6px_18px_-6px_rgba(24,32,27,0.16),inset_0_0_0_1.5px_var(--iphone-rim)]">
         {/* Hardware side buttons (desktop only) */}
         <span
           aria-hidden="true"
@@ -28,7 +28,7 @@ export function IPhoneFrame({ children }: IPhoneFrameProps) {
         />
 
         {/* Inner screen viewport */}
-        <div className="relative flex h-full w-full flex-col overflow-hidden bg-[var(--surface-chat)] md:rounded-[41px] md:ring-1 md:ring-black/10">
+        <div className="relative flex h-full w-full flex-col overflow-hidden bg-[var(--surface-chat)] md:rounded-[42px] md:ring-1 md:ring-black/10">
           {/* iOS Status Bar + Dynamic Island (desktop only) */}
           <div
             aria-hidden="true"
