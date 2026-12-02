@@ -290,7 +290,7 @@ export function CameraCaptureModal({
             onChange={(e) => setCaption(e.target.value)}
             placeholder="Agregá un comentario (opcional)..."
             aria-label="Comentario para la foto"
-            className="w-full rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[14px] text-white placeholder:text-white/60 focus:border-white/50 focus:outline-none"
+            className="w-full rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[16px] text-white placeholder:text-white/60 focus:border-white/50 focus:outline-none"
           />
           <div className="flex items-center justify-between gap-2">
             <button

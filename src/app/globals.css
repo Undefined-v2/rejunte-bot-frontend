@@ -123,10 +123,17 @@ dialog::backdrop {
   backdrop-filter: blur(2px);
 }
 
-/* Harmonized typing caret */
+/* Harmonized typing caret & prevent iOS Safari focus auto-zoom (requires >= 16px) */
 input,
 textarea {
   caret-color: var(--accent-bot);
+  font-size: 16px;
+}
+
+button,
+input,
+textarea {
+  touch-action: manipulation;
 }
 
 /* Crisp press feedback for action buttons (never on list rows) */
