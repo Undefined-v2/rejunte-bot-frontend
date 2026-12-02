@@ -48,7 +48,7 @@ function formatRecipeAsText(recipe: Recipe): string {
   }
 
   if (recipe.usedIngredients.length > 0) {
-    lines.push("", "Tenés:");
+    lines.push("", "Usás:");
     for (const item of recipe.usedIngredients) {
       lines.push(`- ${item}`);
     }
@@ -296,12 +296,12 @@ export function RecipeCard({
         </div>
       )}
 
-      {/* Ingredients: clean inline list for "Tenés", highlighted pills only for "Te falta" */}
+      {/* Ingredients: clean inline list for "Usás" (with the recipe's amounts), highlighted pills only for "Te falta" */}
       <div className="mt-3 border-t border-[var(--border-hairline)] pt-2.5">
         {recipe.usedIngredients.length > 0 && (
           <div>
             <p className="text-[12px] font-bold text-[var(--ink-primary)]">
-              Tenés
+              Usás
             </p>
             <ul className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13.5px] leading-snug text-[var(--ink-secondary)]">
               {recipe.usedIngredients.map((item, index) => (

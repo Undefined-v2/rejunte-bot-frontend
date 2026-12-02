@@ -23,6 +23,10 @@ describe("RecipeCard", () => {
 
     expect(screen.getByText("Tortilla simple")).toBeInTheDocument();
     expect(screen.getByText("¡Tenés todo!")).toBeInTheDocument();
+    // Lo que usa la receta va con sus cantidades: es lo que usás, no lo que tenés.
+    expect(screen.getByText("Usás")).toBeInTheDocument();
+    expect(screen.getByText("3 huevos")).toBeInTheDocument();
+    expect(screen.queryByText("Tenés")).not.toBeInTheDocument();
     expect(screen.queryByText(/min/)).not.toBeInTheDocument();
     expect(screen.queryByText(/porci/)).not.toBeInTheDocument();
     expect(screen.queryByText("Te falta")).not.toBeInTheDocument();
