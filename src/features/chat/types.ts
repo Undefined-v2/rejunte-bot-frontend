@@ -2,10 +2,14 @@ import type { Recipe } from "@/features/recipes/types";
 
 export type { Recipe };
 
+export type ChatResponseKind = "recipes" | "question" | "guide";
+
 export interface ChatResponse {
   conversationId: string;
+  kind: ChatResponseKind;
   message: string;
-  detectedIngredients: string[];
+  ingredients: string[];
+  uncertainIngredients: string[];
   recipes: Recipe[];
 }
 
@@ -49,7 +53,7 @@ export interface ChatError {
   retry: () => void;
 }
 
-export interface ChatSession {
+export interface Conversation {
   id: string;
   conversationId: string | null;
   title: string;
@@ -58,8 +62,8 @@ export interface ChatSession {
 }
 
 export interface ChatState {
-  sessions: ChatSession[];
-  activeSessionId: string;
+  conversations: Conversation[];
+  activeConversationId: string;
   conversationId: string | null;
   messages: ChatMessage[];
   status: "idle" | "sending" | "error";

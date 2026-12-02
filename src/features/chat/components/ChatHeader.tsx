@@ -6,24 +6,24 @@ import { RejunteAvatar } from "./ChatIllustrations";
 
 interface ChatHeaderProps {
   title: string;
-  sessionsCount: number;
+  conversationsCount: number;
   hasMessages: boolean;
   isSending: boolean;
   progressMessage?: string | null;
   onOpenChatList: () => void;
-  onCreateSession: () => void;
-  onDeleteCurrentSession: () => void;
+  onCreateConversation: () => void;
+  onDeleteCurrentConversation: () => void;
 }
 
 export function ChatHeader({
   title,
-  sessionsCount,
+  conversationsCount,
   hasMessages,
   isSending,
   progressMessage,
   onOpenChatList,
-  onCreateSession,
-  onDeleteCurrentSession,
+  onCreateConversation,
+  onDeleteCurrentConversation,
 }: ChatHeaderProps) {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
@@ -51,9 +51,9 @@ export function ChatHeader({
                 strokeLinejoin="round"
               />
             </svg>
-            {sessionsCount > 1 && (
+            {conversationsCount > 1 && (
               <span className="text-[12.5px] font-bold tabular-nums">
-                {sessionsCount}
+                {conversationsCount}
               </span>
             )}
           </button>
@@ -70,7 +70,7 @@ export function ChatHeader({
                   {progressMessage ?? "Enviando…"}
                 </span>
               ) : (
-                "Rejunte · recetas guardadas"
+                "Rejunte · en línea"
               )}
             </p>
           </div>
@@ -104,7 +104,7 @@ export function ChatHeader({
 
           <button
             type="button"
-            onClick={onCreateSession}
+            onClick={onCreateConversation}
             aria-label="Nuevo chat"
             className="rounded-full border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-1.5 text-[12px] font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-bot)] hover:bg-[var(--surface-chrome)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
           >
@@ -116,13 +116,13 @@ export function ChatHeader({
       <ConfirmDialog
         open={confirmDeleteOpen}
         title="¿Eliminar este chat?"
-        description="Se va a borrar esta conversación y sus recetas guardadas de este dispositivo."
+        description="Se va a borrar este chat de este dispositivo."
         cancelLabel="Cancelar"
         confirmLabel="Eliminar"
         onCancel={() => setConfirmDeleteOpen(false)}
         onConfirm={() => {
           setConfirmDeleteOpen(false);
-          onDeleteCurrentSession();
+          onDeleteCurrentConversation();
         }}
       />
     </>

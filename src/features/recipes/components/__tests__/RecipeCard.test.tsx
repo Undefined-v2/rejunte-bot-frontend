@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import type { Recipe } from "../../types";
 import { RecipeCard } from "../RecipeCard";
 
@@ -14,6 +15,7 @@ describe("RecipeCard", () => {
       usedIngredients: ["3 huevos", "2 papas"],
       missingIngredients: [],
       steps: ["Pelar papas", "Cocinar en sartén"],
+      healthyAlternative: false,
     };
 
     render(<RecipeCard recipe={recipe} />);
@@ -23,11 +25,16 @@ describe("RecipeCard", () => {
     expect(screen.queryByText(/min/)).not.toBeInTheDocument();
     expect(screen.queryByText(/porci/)).not.toBeInTheDocument();
     expect(screen.queryByText("Te falta")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Opción más saludable")
+    ).not.toBeInTheDocument();
   });
 
-  it("muestra badges presentes y los ingredientes faltantes", () => {
+  it("muestra etiqueta de alternativa saludable y permite marcar favorita", async () => {
+    const user = userEvent.setup();
+    const onToggleFavorite = vi.fn();
     const recipe: Recipe = {
-      name: "Arroz con pollo",
+      name: "Arroz con pollo al horno",
       description: "Bien rendidor",
       timeMinutes: 40,
       difficulty: "media",
@@ -35,15 +42,31 @@ describe("RecipeCard", () => {
       usedIngredients: ["Arroz", "Pollo"],
       missingIngredients: ["Azafrán"],
       steps: ["Dorar el pollo", "Sumar arroz y caldo"],
+      healthyAlternative: true,
     };
 
-    render(<RecipeCard recipe={recipe} defaultCollapsed />);
+    render(
+      <RecipeCard
+        recipe={recipe}
+        defaultCollapsed
+        isFavorite={false}
+        onToggleFavorite={onToggleFavorite}
+      />
+    );
 
+    expect(screen.getByText("Opción más saludable")).toBeInTheDocument();
     expect(screen.getByText("40 min")).toBeInTheDocument();
     expect(screen.getByText("media")).toBeInTheDocument();
     expect(screen.getByText("4 porciones")).toBeInTheDocument();
     expect(screen.getByText("Te falta")).toBeInTheDocument();
     expect(screen.getByText("Azafrán")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Ver pasos/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Ver pasos/i })
+    ).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: /Guardar Arroz con pollo al horno en favoritas/i })
+    );
+    expect(onToggleFavorite).toHaveBeenCalledWith(recipe);
   });
 });

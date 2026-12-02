@@ -1,11 +1,18 @@
-import type { ChatMessage, ChatSession } from "../types";
+import type {
+  ChatMessage,
+  ChatResponse,
+  ChatResponseKind,
+  Conversation,
+  Recipe,
+} from "../types";
 
-const SESSIONS_STORAGE_KEY = "rejunte_chat_sessions_v2";
-const LEGACY_STORAGE_KEY = "rejunte_chat_state_v1";
+const CONVERSATIONS_STORAGE_KEY = "rejunte_chat_conversations_v3";
+const LEGACY_V2_STORAGE_KEY = "rejunte_chat_sessions_v2";
+const LEGACY_V1_STORAGE_KEY = "rejunte_chat_state_v1";
 
-export interface StoredSessionsData {
-  sessions: ChatSession[];
-  activeSessionId: string | null;
+export interface StoredConversationsData {
+  conversations: Conversation[];
+  activeConversationId: string | null;
 }
 
 function stripObjectUrls(messages: ChatMessage[]): ChatMessage[] {
@@ -18,10 +25,98 @@ function stripObjectUrls(messages: ChatMessage[]): ChatMessage[] {
   });
 }
 
-function sanitizeSessions(sessions: ChatSession[]): ChatSession[] {
-  return sessions.map((session) => ({
-    ...session,
-    messages: stripObjectUrls(session.messages),
+function normalizeRecipe(raw: unknown): Recipe {
+  const r = (raw ?? {}) as Partial<Recipe>;
+  return {
+    name: typeof r.name === "string" ? r.name : "Receta",
+    description: typeof r.description === "string" ? r.description : null,
+    timeMinutes: typeof r.timeMinutes === "number" ? r.timeMinutes : null,
+    difficulty: typeof r.difficulty === "string" ? r.difficulty : null,
+    servings: typeof r.servings === "number" ? r.servings : null,
+    usedIngredients: Array.isArray(r.usedIngredients) ? r.usedIngredients : [],
+    missingIngredients: Array.isArray(r.missingIngredients)
+      ? r.missingIngredients
+      : [],
+    steps: Array.isArray(r.steps) ? r.steps : [],
+    healthyAlternative: Boolean(r.healthyAlternative),
+  };
+}
+
+type LegacyChatResponse = Partial<ChatResponse> & {
+  detectedIngredients?: string[];
+};
+
+export function migrateChatResponse(raw: unknown): ChatResponse {
+  const res = (raw ?? {}) as LegacyChatResponse;
+  const recipes = Array.isArray(res.recipes)
+    ? res.recipes.map(normalizeRecipe)
+    : [];
+  const ingredients = Array.isArray(res.ingredients)
+    ? res.ingredients
+    : Array.isArray(res.detectedIngredients)
+      ? res.detectedIngredients
+      : [];
+  const uncertainIngredients = Array.isArray(res.uncertainIngredients)
+    ? res.uncertainIngredients
+    : [];
+
+  let kind: ChatResponseKind;
+  if (
+    res.kind === "recipes" ||
+    res.kind === "question" ||
+    res.kind === "guide"
+  ) {
+    kind = res.kind;
+  } else {
+    kind = recipes.length > 0 ? "recipes" : "guide";
+  }
+
+  return {
+    conversationId:
+      typeof res.conversationId === "string" ? res.conversationId : "",
+    kind,
+    message: typeof res.message === "string" ? res.message : "",
+    ingredients,
+    uncertainIngredients,
+    recipes,
+  };
+}
+
+function migrateMessages(messages: unknown): ChatMessage[] {
+  if (!Array.isArray(messages)) return [];
+  return messages
+    .filter((m): m is ChatMessage => typeof m === "object" && m !== null)
+    .map((msg) => {
+      if (msg.role === "assistant") {
+        return {
+          ...msg,
+          response: migrateChatResponse(msg.response),
+        };
+      }
+      return msg;
+    });
+}
+
+function migrateConversations(rawList: unknown): Conversation[] {
+  if (!Array.isArray(rawList)) return [];
+  return rawList
+    .filter(
+      (c): c is Conversation =>
+        typeof c === "object" &&
+        c !== null &&
+        typeof (c as Conversation).id === "string" &&
+        Array.isArray((c as Conversation).messages)
+    )
+    .map((c) => ({
+      ...c,
+      messages: migrateMessages(c.messages),
+    }));
+}
+
+function sanitizeConversations(conversations: Conversation[]): Conversation[] {
+  return conversations.map((conversation) => ({
+    ...conversation,
+    messages: stripObjectUrls(conversation.messages),
   }));
 }
 
@@ -47,44 +142,53 @@ function deriveTitleFromMessages(messages: ChatMessage[]): string {
   return "Nuevo chat";
 }
 
-export function loadSessionsStorage(): StoredSessionsData {
+export function loadConversationsStorage(): StoredConversationsData {
   if (typeof window === "undefined") {
-    return { sessions: [], activeSessionId: null };
+    return { conversations: [], activeConversationId: null };
   }
 
   try {
-    const raw = window.localStorage.getItem(SESSIONS_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<StoredSessionsData>;
-      const validSessions = Array.isArray(parsed.sessions)
-        ? parsed.sessions.filter(
-            (s): s is ChatSession =>
-              typeof s === "object" &&
-              s !== null &&
-              typeof s.id === "string" &&
-              Array.isArray(s.messages)
-          )
-        : [];
+    const rawV3 = window.localStorage.getItem(CONVERSATIONS_STORAGE_KEY);
+    if (rawV3) {
+      const parsed = JSON.parse(rawV3) as Partial<StoredConversationsData>;
+      const conversations = migrateConversations(parsed.conversations);
       return {
-        sessions: validSessions,
-        activeSessionId:
-          typeof parsed.activeSessionId === "string"
-            ? parsed.activeSessionId
-            : validSessions[0]?.id ?? null,
+        conversations,
+        activeConversationId:
+          typeof parsed.activeConversationId === "string"
+            ? parsed.activeConversationId
+            : conversations[0]?.id ?? null,
       };
     }
 
-    // Seamless migration from single-session v1 storage
-    const legacyRaw = window.localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (legacyRaw) {
-      const legacy = JSON.parse(legacyRaw) as {
-        conversationId?: string | null;
-        messages?: ChatMessage[];
+    // Migrate from v2 (rejunte_chat_sessions_v2)
+    const rawV2 = window.localStorage.getItem(LEGACY_V2_STORAGE_KEY);
+    if (rawV2) {
+      const parsed = JSON.parse(rawV2) as {
+        sessions?: unknown;
+        activeSessionId?: string | null;
       };
-      const messages = Array.isArray(legacy.messages) ? legacy.messages : [];
+      const conversations = migrateConversations(parsed.sessions);
+      return {
+        conversations,
+        activeConversationId:
+          typeof parsed.activeSessionId === "string"
+            ? parsed.activeSessionId
+            : conversations[0]?.id ?? null,
+      };
+    }
+
+    // Migrate from v1 (rejunte_chat_state_v1)
+    const rawV1 = window.localStorage.getItem(LEGACY_V1_STORAGE_KEY);
+    if (rawV1) {
+      const legacy = JSON.parse(rawV1) as {
+        conversationId?: string | null;
+        messages?: unknown;
+      };
+      const messages = migrateMessages(legacy.messages);
       if (messages.length > 0 || legacy.conversationId) {
-        const migrated: ChatSession = {
-          id: "session-migrated",
+        const migrated: Conversation = {
+          id: "conversation-migrated",
           conversationId:
             typeof legacy.conversationId === "string"
               ? legacy.conversationId
@@ -94,8 +198,8 @@ export function loadSessionsStorage(): StoredSessionsData {
           updatedAt: Date.now(),
         };
         return {
-          sessions: [migrated],
-          activeSessionId: migrated.id,
+          conversations: [migrated],
+          activeConversationId: migrated.id,
         };
       }
     }
@@ -103,27 +207,31 @@ export function loadSessionsStorage(): StoredSessionsData {
     // Ignore storage parse or private-mode errors
   }
 
-  return { sessions: [], activeSessionId: null };
+  return { conversations: [], activeConversationId: null };
 }
 
-export function saveSessionsStorage(data: StoredSessionsData): void {
+export function saveConversationsStorage(data: StoredConversationsData): void {
   if (typeof window === "undefined") return;
   try {
-    const payload: StoredSessionsData = {
-      sessions: sanitizeSessions(data.sessions),
-      activeSessionId: data.activeSessionId,
+    const payload: StoredConversationsData = {
+      conversations: sanitizeConversations(data.conversations),
+      activeConversationId: data.activeConversationId,
     };
-    window.localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(payload));
+    window.localStorage.setItem(
+      CONVERSATIONS_STORAGE_KEY,
+      JSON.stringify(payload)
+    );
   } catch {
     // Ignore storage quota or private-mode errors
   }
 }
 
-export function clearSessionsStorage(): void {
+export function clearConversationsStorage(): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.removeItem(SESSIONS_STORAGE_KEY);
-    window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+    window.localStorage.removeItem(CONVERSATIONS_STORAGE_KEY);
+    window.localStorage.removeItem(LEGACY_V2_STORAGE_KEY);
+    window.localStorage.removeItem(LEGACY_V1_STORAGE_KEY);
   } catch {
     // Ignore storage errors
   }

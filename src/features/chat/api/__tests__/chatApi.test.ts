@@ -55,8 +55,10 @@ describe("chatApi", () => {
   it("llama a onProgress por cada evento progress y resuelve con el result", async () => {
     const payload: ChatResponse = {
       conversationId: "uuid-1",
+      kind: "recipes",
       message: "Acá tenés una receta",
-      detectedIngredients: ["arroz", "atún"],
+      ingredients: ["arroz", "atún"],
+      uncertainIngredients: [],
       recipes: [],
     };
 

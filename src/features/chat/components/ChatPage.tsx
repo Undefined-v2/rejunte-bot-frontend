@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { CameraCaptureModal } from "@/features/media";
+import { FavoritesView, useFavoriteRecipes } from "@/features/recipes";
 import { IPhoneFrame } from "@/shared";
 import { useChat } from "../hooks/useChat";
 import { optimizeImageFile, validateFiles } from "../lib/validateFiles";
@@ -9,13 +10,13 @@ import { ChatHeader } from "./ChatHeader";
 import { KitchenTableSketch } from "./ChatIllustrations";
 import { ChatListView } from "./ChatListView";
 import type { StagedAttachment } from "./composer/AttachmentList";
-import { Composer } from "./composer/Composer";
+import { Composer, type ComposerHandle } from "./composer/Composer";
 import { MessageList } from "./MessageList";
 
 const MODALITIES = ["Foto", "Video", "Audio", "Texto"];
 
 export function ChatPage() {
-  const [view, setView] = useState<"chat" | "list">("chat");
+  const [view, setView] = useState<"chat" | "list" | "favorites">("chat");
   const [draftText, setDraftText] = useState("");
   const [stagedAttachments, setStagedAttachments] = useState<
     StagedAttachment[]
@@ -25,8 +26,11 @@ export function ChatPage() {
   const [isDragging, setIsDragging] = useState(false);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const composerRef = useRef<ComposerHandle>(null);
   const galleryFallbackRef = useRef<HTMLInputElement>(null);
   const stagedRef = useRef<StagedAttachment[]>([]);
+
+  const { favorites, isFavorite, toggleFavorite } = useFavoriteRecipes();
 
   useEffect(() => {
     stagedRef.current = stagedAttachments;
@@ -83,20 +87,20 @@ export function ChatPage() {
   );
 
   const {
-    sessions,
-    activeSessionId,
-    activeSession,
+    conversations,
+    activeConversationId,
+    activeConversation,
     messages,
     status,
     progress,
     error,
-    runtimeBySession,
+    runtimeByConversation,
     sendMessage,
     cancelRequest,
     dismissError,
-    createSession,
-    selectSession,
-    deleteSession,
+    createConversation,
+    selectConversation,
+    deleteConversation,
   } = useChat({ onRestoreDraft: restoreDraft });
 
   const clearStagedAttachments = useCallback(() => {
@@ -138,6 +142,13 @@ export function ChatPage() {
     textareaRef.current?.focus();
   }, []);
 
+  const handleQuickReply = useCallback(
+    (replyText: string) => {
+      void sendMessage({ text: replyText, files: [] });
+    },
+    [sendMessage]
+  );
+
   const handleCameraCapture = useCallback(
     async ({
       url,
@@ -165,21 +176,21 @@ export function ChatPage() {
     [sendMessage]
   );
 
-  const handleCreateSession = useCallback(() => {
+  const handleCreateConversation = useCallback(() => {
     clearStagedAttachments();
     setDraftText("");
-    createSession();
+    createConversation();
     setView("chat");
-  }, [clearStagedAttachments, createSession]);
+  }, [clearStagedAttachments, createConversation]);
 
-  const handleSelectSession = useCallback(
-    (sessionId: string) => {
+  const handleSelectConversation = useCallback(
+    (id: string) => {
       clearStagedAttachments();
       setDraftText("");
-      selectSession(sessionId);
+      selectConversation(id);
       setView("chat");
     },
-    [clearStagedAttachments, selectSession]
+    [clearStagedAttachments, selectConversation]
   );
 
   const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
@@ -236,7 +247,7 @@ export function ChatPage() {
           <p className="mt-5 text-[13px] leading-relaxed text-[var(--ink-muted)]">
             Podés crear múltiples chats y guardar tus recetas favoritas en el
             dispositivo. Tocá la flecha arriba a la izquierda del teléfono para
-            ver todos tus chats.
+            ver tus chats o tus favoritas.
           </p>
 
           <KitchenTableSketch className="mt-7 w-[220px]" />
@@ -246,12 +257,20 @@ export function ChatPage() {
         <IPhoneFrame>
           {view === "list" ? (
             <ChatListView
-              sessions={sessions}
-              activeSessionId={activeSessionId}
-              runtimeBySession={runtimeBySession}
-              onSelectSession={handleSelectSession}
-              onCreateSession={handleCreateSession}
-              onDeleteSession={(id) => void deleteSession(id)}
+              conversations={conversations}
+              activeConversationId={activeConversationId}
+              runtimeByConversation={runtimeByConversation}
+              favoritesCount={favorites.length}
+              onSelectConversation={handleSelectConversation}
+              onCreateConversation={handleCreateConversation}
+              onDeleteConversation={(id) => void deleteConversation(id)}
+              onOpenFavorites={() => setView("favorites")}
+            />
+          ) : view === "favorites" ? (
+            <FavoritesView
+              favorites={favorites}
+              onBackToChats={() => setView("list")}
+              onToggleFavorite={toggleFavorite}
             />
           ) : (
             <div
@@ -289,17 +308,17 @@ export function ChatPage() {
               )}
 
               <ChatHeader
-                title={activeSession.title}
-                sessionsCount={sessions.length}
+                title={activeConversation.title}
+                conversationsCount={conversations.length}
                 hasMessages={messages.length > 0}
                 isSending={status === "sending"}
                 progressMessage={progress?.message}
                 onOpenChatList={() => setView("list")}
-                onCreateSession={handleCreateSession}
-                onDeleteCurrentSession={() => {
+                onCreateConversation={handleCreateConversation}
+                onDeleteCurrentConversation={() => {
                   clearStagedAttachments();
                   setDraftText("");
-                  void deleteSession(activeSessionId);
+                  void deleteConversation(activeConversationId);
                 }}
               />
 
@@ -311,10 +330,16 @@ export function ChatPage() {
                 onCancel={cancelRequest}
                 onDismissError={dismissError}
                 onSelectExample={handleSelectExample}
+                onQuickReply={handleQuickReply}
                 onOpenCamera={() => setIsCameraOpen(true)}
+                onStartRecording={() => composerRef.current?.startRecording()}
+                onFocusInput={() => composerRef.current?.focusInput()}
+                isRecipeFavorite={isFavorite}
+                onToggleFavorite={toggleFavorite}
               />
 
               <Composer
+                ref={composerRef}
                 text={draftText}
                 attachments={stagedAttachments}
                 batchErrors={batchErrors}

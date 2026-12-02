@@ -14,7 +14,7 @@ export function IngredientChips({ ingredients }: IngredientChipsProps) {
   return (
     <div className="mt-2.5">
       <p className="text-[12px] font-semibold text-[var(--ink-muted)]">
-        Detecté:
+        Tenés:
       </p>
       <div className="mt-1.5 flex flex-wrap gap-1.5">
         {ingredients.map((item, index) => (

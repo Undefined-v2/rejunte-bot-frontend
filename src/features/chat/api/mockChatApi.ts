@@ -50,17 +50,39 @@ export const mockChatApi: ChatApiClient = {
           ? "Escuchando tu audio…"
           : "Leyendo tus ingredientes…";
 
-    await delay(350, signal);
+    await delay(300, signal);
     onProgress({ stage: "analyzing", message: analyzingMessage });
 
-    await delay(950, signal);
+    await delay(800, signal);
 
-    if (normalized.includes("hola") && normalized.length < 15 && files.length === 0) {
+    if (
+      normalized.includes("hola") &&
+      normalized.length < 15 &&
+      files.length === 0
+    ) {
       return {
         conversationId: nextConversationId,
+        kind: "guide",
         message:
-          "¡Hola! Contame qué ingredientes tenés en la heladera o mandame una foto, video o audio y te tiro recetas posibles.",
-        detectedIngredients: [],
+          "¡Hola! Contame qué ingredientes tenés en casa —con una foto, un audio o por texto— y te armo recetas posibles.",
+        ingredients: [],
+        uncertainIngredients: [],
+        recipes: [],
+      };
+    }
+
+    if (
+      (hasImage || normalized.includes("duda")) &&
+      !normalized.includes("sí, es") &&
+      !normalized.includes("no tengo")
+    ) {
+      return {
+        conversationId: nextConversationId,
+        kind: "question",
+        message:
+          "Veo huevos y tomates maduros, pero no llego a distinguir bien dos cosas. ¿Me confirmás si son estas?",
+        ingredients: ["Huevos", "Tomates maduros", "Pan de campo"],
+        uncertainIngredients: ["queso cremoso", "albahaca"],
         recipes: [],
       };
     }
@@ -70,18 +92,20 @@ export const mockChatApi: ChatApiClient = {
       message: "Ya tengo los ingredientes. Ahora armo las recetas…",
     });
 
-    await delay(950, signal);
+    await delay(800, signal);
     onProgress({
       stage: "recipe",
       message: "Escribiendo la receta 1…",
     });
 
     if (normalized.includes("sin horno")) {
-      await delay(800, signal);
+      await delay(750, signal);
       return {
         conversationId: nextConversationId,
+        kind: "recipes",
         message: "Dale, te paso una opción bien rica que sale toda en sartén:",
-        detectedIngredients: ["Huevos", "Papas", "Cebolla"],
+        ingredients: ["Huevos", "Papas", "Cebolla"],
+        uncertainIngredients: [],
         recipes: [
           {
             name: "Tortilla babé de papas y cebolla en sartén",
@@ -101,81 +125,20 @@ export const mockChatApi: ChatApiClient = {
               "Cociná todo a fuego medio en sartén con aceite hasta que las papas estén tiernas.",
               "Mezclá con los huevos batidos y sal, volvé a la sartén y cociná 3 minutos por lado.",
             ],
-          },
-        ],
-      };
-    }
-
-    if (hasImage || hasVideo) {
-      await delay(850, signal);
-      onProgress({
-        stage: "recipe",
-        message: "Escribiendo la receta 2…",
-      });
-      await delay(800, signal);
-      return {
-        conversationId: nextConversationId,
-        message:
-          "Miré lo que mandaste y con esos ingredientes tenés dos opciones buenísimas:",
-        detectedIngredients: [
-          "Huevos",
-          "Tomates maduros",
-          "Queso",
-          "Pan de campo",
-          "Albahaca",
-        ],
-        recipes: [
-          {
-            name: "Huevos al tomate en sartén con queso fundido",
-            description:
-              "Sale en una sola sartén y es ideal para mojar el pan tostado.",
-            timeMinutes: 15,
-            difficulty: "fácil",
-            servings: 2,
-            usedIngredients: [
-              "2 huevos",
-              "2 tomates maduros",
-              "80 g de queso",
-              "Albahaca fresca",
-              "Pan de campo",
-            ],
-            missingIngredients: [],
-            steps: [
-              "Cortá los tomates en cubos y saltealos 5 minutos con aceite y una pizca de sal.",
-              "Hacé dos huecos en la salsa, rompé los huevos adentro y agregá el queso en trozos.",
-              "Tapá 4 minutos hasta que cuaje la clara, sumá albahaca fresca y serví con pan tostado.",
-            ],
-          },
-          {
-            name: "Tostón tibio caprese con huevo poché",
-            description: "Más liviano y listo en menos de 10 minutos.",
-            timeMinutes: 10,
-            difficulty: "fácil",
-            servings: 1,
-            usedIngredients: [
-              "2 rodajas de pan de campo",
-              "1 tomate",
-              "1 huevo",
-              "Queso",
-              "Albahaca",
-            ],
-            missingIngredients: ["Aceto balsámico (opcional)"],
-            steps: [
-              "Tostá el pan de campo hasta que quede bien crocante.",
-              "Acomodá rodajas de tomate y queso tibio encima.",
-              "Sumá un huevo poché o pasado por agua, albahaca y un hilo de aceite.",
-            ],
+            healthyAlternative: false,
           },
         ],
       };
     }
 
     if (hasAudio) {
-      await delay(800, signal);
+      await delay(750, signal);
       return {
         conversationId: nextConversationId,
+        kind: "recipes",
         message: "Escuché tu audio. Con lo que contaste te armé esto:",
-        detectedIngredients: ["Fideos", "Ajo", "Limón", "Queso rallado"],
+        ingredients: ["Fideos", "Ajo", "Limón", "Queso rallado"],
+        uncertainIngredients: [],
         recipes: [
           {
             name: "Fideos cremosos al limón con ajo dorado",
@@ -195,22 +158,25 @@ export const mockChatApi: ChatApiClient = {
               "Dorá suavemente el ajo laminado y sumá la pasta con la ralladura de limón.",
               "Agregá de a poco el agua reservada y el queso rallado hasta lograr una salsa cremosa.",
             ],
+            healthyAlternative: false,
           },
         ],
       };
     }
 
-    await delay(850, signal);
+    await delay(750, signal);
     onProgress({
       stage: "recipe",
       message: "Escribiendo la receta 2…",
     });
-    await delay(800, signal);
+    await delay(750, signal);
 
     return {
       conversationId: nextConversationId,
+      kind: "recipes",
       message: "Con lo que me contaste podés preparar cualquiera de estas dos:",
-      detectedIngredients: ["Huevos", "Papas", "Cebolla"],
+      ingredients: ["Huevos", "Papas", "Cebolla"],
+      uncertainIngredients: [],
       recipes: [
         {
           name: "Revuelto gramajo casero",
@@ -225,20 +191,22 @@ export const mockChatApi: ChatApiClient = {
             "Sumá la cebolla en tiras y salteá 4 minutos hasta que se ablande.",
             "Bajá el fuego, volcá los huevos apenas batidos y revolvé suave para que quede jugoso.",
           ],
+          healthyAlternative: false,
         },
         {
-          name: "Papas doradas al horno con cebolla caramelizada",
-          description: "Si preferís dejarlo haciéndose tranquilo en el horno.",
+          name: "Papas al horno con cebolla dorada y huevo mollet",
+          description: "Más liviana, con menos aceite y hecha al horno.",
           timeMinutes: 35,
           difficulty: "media",
           servings: 2,
           usedIngredients: ["3 papas", "1 cebolla grande", "2 huevos"],
           missingIngredients: ["Romero o tomillo"],
           steps: [
-            "Cortá las papas en cuñas y la cebolla en gajos, condimentá con aceite y sal.",
+            "Cortá las papas en cuñas y la cebolla en gajos, condimentá con un hilo de aceite y sal.",
             "Horneá a 200 °C durante 25 minutos hasta que estén doradas.",
-            "Serví con huevos a la plancha o mollet por encima.",
+            "Serví con huevos mollet por encima.",
           ],
+          healthyAlternative: true,
         },
       ],
     };

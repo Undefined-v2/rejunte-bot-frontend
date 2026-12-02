@@ -1,12 +1,18 @@
 "use client";
 
-import React, { useEffect, useId, useRef } from "react";
+import React, { useEffect, useId, useImperativeHandle, useRef } from "react";
 import { useAudioRecorder } from "@/features/media";
 import { FILE_INPUT_ACCEPT, MAX_TEXT_LENGTH } from "../../lib/validateFiles";
 import { AttachmentList, type StagedAttachment } from "./AttachmentList";
 import { RecordButton } from "./RecordButton";
 
+export interface ComposerHandle {
+  startRecording: () => void;
+  focusInput: () => void;
+}
+
 interface ComposerProps {
+  ref?: React.Ref<ComposerHandle>;
   text: string;
   attachments: StagedAttachment[];
   batchErrors: string[];
@@ -27,6 +33,7 @@ function isCoarsePointerDevice(): boolean {
 }
 
 export function Composer({
+  ref,
   text,
   attachments,
   batchErrors,
@@ -55,6 +62,21 @@ export function Composer({
   } = useAudioRecorder((wavFile) => {
     onAddFiles([wavFile]);
   });
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      startRecording: () => {
+        if (!isSending && !isRecording) {
+          void startRecording();
+        }
+      },
+      focusInput: () => {
+        textareaRef.current?.focus();
+      },
+    }),
+    [isRecording, isSending, startRecording, textareaRef]
+  );
 
   const validFilesCount = attachments.filter((a) => !a.error).length;
   const hasInvalidFiles = attachments.some((a) => Boolean(a.error));

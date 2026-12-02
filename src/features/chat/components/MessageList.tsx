@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import type { ChatError, ChatMessage, ChatProgress } from "../types";
+import type { ChatError, ChatMessage, ChatProgress, Recipe } from "../types";
 import { AssistantMessage } from "./AssistantMessage";
 import { KitchenWallpaperPattern } from "./ChatIllustrations";
 import { EmptyState } from "./EmptyState";
@@ -17,7 +17,12 @@ interface MessageListProps {
   onCancel: () => void;
   onDismissError: () => void;
   onSelectExample: (text: string) => void;
+  onQuickReply: (text: string) => void;
   onOpenCamera: () => void;
+  onStartRecording: () => void;
+  onFocusInput: () => void;
+  isRecipeFavorite: (recipe: Recipe) => boolean;
+  onToggleFavorite: (recipe: Recipe) => void;
 }
 
 export function MessageList({
@@ -28,7 +33,12 @@ export function MessageList({
   onCancel,
   onDismissError,
   onSelectExample,
+  onQuickReply,
   onOpenCamera,
+  onStartRecording,
+  onFocusInput,
+  isRecipeFavorite,
+  onToggleFavorite,
 }: MessageListProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -65,6 +75,7 @@ export function MessageList({
             {messages.map((message, index) => {
               const prev = messages[index - 1];
               const isFirstInGroup = !prev || prev.role !== message.role;
+              const isLastMessage = index === messages.length - 1;
 
               if (message.role === "user") {
                 return (
@@ -84,6 +95,14 @@ export function MessageList({
                   response={message.response}
                   time={message.time}
                   isFirstInGroup={isFirstInGroup}
+                  isLastMessage={isLastMessage}
+                  isSending={status === "sending"}
+                  onQuickReply={onQuickReply}
+                  onOpenCamera={onOpenCamera}
+                  onStartRecording={onStartRecording}
+                  onFocusInput={onFocusInput}
+                  isRecipeFavorite={isRecipeFavorite}
+                  onToggleFavorite={onToggleFavorite}
                 />
               );
             })}

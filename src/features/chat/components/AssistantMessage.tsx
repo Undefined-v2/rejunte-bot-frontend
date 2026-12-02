@@ -1,19 +1,39 @@
-import React from "react";
+"use client";
+
+import React, { useId } from "react";
 import { IngredientChips, RecipeCard } from "@/features/recipes";
-import type { ChatResponse } from "../types";
+import type { ChatResponse, Recipe } from "../types";
 
 interface AssistantMessageProps {
   response: ChatResponse;
   time?: string;
   isFirstInGroup?: boolean;
+  isLastMessage?: boolean;
+  isSending?: boolean;
+  onQuickReply?: (text: string) => void;
+  onOpenCamera?: () => void;
+  onStartRecording?: () => void;
+  onFocusInput?: () => void;
+  isRecipeFavorite?: (recipe: Recipe) => boolean;
+  onToggleFavorite?: (recipe: Recipe) => void;
 }
 
 export function AssistantMessage({
   response,
   time,
   isFirstInGroup = true,
+  isLastMessage = false,
+  isSending = false,
+  onQuickReply,
+  onOpenCamera,
+  onStartRecording,
+  onFocusInput,
+  isRecipeFavorite,
+  onToggleFavorite,
 }: AssistantMessageProps) {
+  const msgId = useId();
   const collapseSteps = response.recipes.length > 1;
+  const showInteractiveActions = isLastMessage && !isSending;
 
   return (
     <div
@@ -30,15 +50,90 @@ export function AssistantMessage({
           <p className="whitespace-pre-line break-words">{response.message}</p>
         )}
 
-        <IngredientChips ingredients={response.detectedIngredients} />
+        {/* recipes & question show confirmed ingredients under "Tenés:" */}
+        {response.kind !== "guide" && (
+          <IngredientChips ingredients={response.ingredients} />
+        )}
 
-        {response.recipes.length > 0 && (
+        {/* question: uncertain ingredients with quick Sí / No actions on the last message */}
+        {response.kind === "question" &&
+          response.uncertainIngredients.length > 0 && (
+            <div className="mt-3 flex flex-col gap-2">
+              {response.uncertainIngredients.map((item, index) => (
+                <div
+                  key={`${msgId}-uncertain-${index}-${item}`}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-2"
+                >
+                  <span className="text-[13.5px] font-semibold text-[var(--ink-primary)]">
+                    ¿{item}?
+                  </span>
+
+                  {showInteractiveActions && onQuickReply && (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onQuickReply(`sí, es ${item}`)}
+                        className="rounded-lg bg-[var(--accent-bot)] px-3 py-1 text-[12px] font-semibold text-white transition-colors hover:bg-[var(--accent-bot-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+                      >
+                        Sí
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onQuickReply(`no tengo ${item}`)}
+                        className="rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-chrome)] px-3 py-1 text-[12px] font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-warm)] hover:text-[var(--accent-warm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+                      >
+                        No
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+        {/* guide: quick actions on the last message */}
+        {response.kind === "guide" && showInteractiveActions && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {onOpenCamera && (
+              <button
+                type="button"
+                onClick={onOpenCamera}
+                className="rounded-xl bg-[var(--accent-bot)] px-3 py-1.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[var(--accent-bot-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+              >
+                Sacar foto
+              </button>
+            )}
+            {onStartRecording && (
+              <button
+                type="button"
+                onClick={onStartRecording}
+                className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-1.5 text-[12.5px] font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-bot)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+              >
+                Grabar audio
+              </button>
+            )}
+            {onFocusInput && (
+              <button
+                type="button"
+                onClick={onFocusInput}
+                className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-1.5 text-[12.5px] font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-bot)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+              >
+                Escribir ingredientes
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* recipes: RecipeCard list */}
+        {response.kind === "recipes" && response.recipes.length > 0 && (
           <div className="flex flex-col">
             {response.recipes.map((recipe, index) => (
               <RecipeCard
-                key={`${recipe.name}-${index}`}
+                key={`${msgId}-recipe-${index}-${recipe.name}`}
                 recipe={recipe}
                 defaultCollapsed={collapseSteps}
+                isFavorite={isRecipeFavorite ? isRecipeFavorite(recipe) : false}
+                onToggleFavorite={onToggleFavorite}
               />
             ))}
           </div>

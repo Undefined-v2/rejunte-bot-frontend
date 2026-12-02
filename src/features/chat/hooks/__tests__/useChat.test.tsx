@@ -13,14 +13,18 @@ describe("useChat", () => {
   it("guarda el conversationId de la respuesta y lo manda en el siguiente mensaje", async () => {
     const firstResponse: ChatResponse = {
       conversationId: "conv-123",
+      kind: "recipes",
       message: "Primera respuesta",
-      detectedIngredients: ["huevos"],
+      ingredients: ["huevos"],
+      uncertainIngredients: [],
       recipes: [],
     };
     const secondResponse: ChatResponse = {
       conversationId: "conv-123",
+      kind: "recipes",
       message: "Segunda respuesta sin horno",
-      detectedIngredients: ["huevos"],
+      ingredients: ["huevos"],
+      uncertainIngredients: [],
       recipes: [],
     };
 
@@ -67,7 +71,7 @@ describe("useChat", () => {
     expect(result.current.messages).toHaveLength(4);
   });
 
-  it("muestra el último progreso durante el envío y lo limpia al terminar", async () => {
+  it("muestra el último progreso (incluso con etapas repetidas) y lo limpia al terminar", async () => {
     let emitProgress: ((p: ChatProgress) => void) | null = null;
     let resolveRequest: ((res: ChatResponse) => void) | null = null;
 
@@ -95,26 +99,23 @@ describe("useChat", () => {
     expect(result.current.progress).toBeNull();
 
     act(() => {
-      emitProgress?.({ stage: "analyzing", message: "Mirando tu foto…" });
-    });
-    expect(result.current.progress).toEqual({
-      stage: "analyzing",
-      message: "Mirando tu foto…",
-    });
-
-    act(() => {
       emitProgress?.({ stage: "recipe", message: "Escribiendo la receta 1…" });
     });
-    expect(result.current.progress).toEqual({
-      stage: "recipe",
-      message: "Escribiendo la receta 1…",
+    expect(result.current.progress?.message).toBe("Escribiendo la receta 1…");
+
+    // Etapas repetidas en segunda pasada del modelo
+    act(() => {
+      emitProgress?.({ stage: "analyzing", message: "Revisando tu pedido…" });
     });
+    expect(result.current.progress?.message).toBe("Revisando tu pedido…");
 
     await act(async () => {
       resolveRequest?.({
         conversationId: "conv-stream",
+        kind: "recipes",
         message: "Listo",
-        detectedIngredients: ["tomate", "huevos"],
+        ingredients: ["tomate", "huevos"],
+        uncertainIngredients: [],
         recipes: [],
       });
       await sendPromise!;
@@ -159,14 +160,16 @@ describe("useChat", () => {
     });
   });
 
-  it("permite crear múltiples sesiones, guardar recetas con título automático, cambiar y borrar", async () => {
+  it("permite crear múltiples conversaciones, cambiar y borrar", async () => {
     const resetConversationMock = vi.fn().mockResolvedValue(undefined);
     const sendStreamMock = vi
       .fn<ChatApiClient["sendMessageStream"]>()
       .mockResolvedValueOnce({
         conversationId: "conv-a",
+        kind: "recipes",
         message: "Receta lista",
-        detectedIngredients: ["huevos", "papas"],
+        ingredients: ["huevos", "papas"],
+        uncertainIngredients: [],
         recipes: [
           {
             name: "Tortilla de papas",
@@ -177,13 +180,16 @@ describe("useChat", () => {
             usedIngredients: ["huevos", "papas"],
             missingIngredients: [],
             steps: ["Cocinar todo"],
+            healthyAlternative: false,
           },
         ],
       })
       .mockResolvedValueOnce({
         conversationId: "conv-b",
-        message: "Otra receta",
-        detectedIngredients: ["arroz"],
+        kind: "guide",
+        message: "Contame más",
+        ingredients: [],
+        uncertainIngredients: [],
         recipes: [],
       });
 
@@ -201,39 +207,39 @@ describe("useChat", () => {
       });
     });
 
-    const firstSessionId = result.current.activeSessionId;
-    expect(result.current.activeSession.title).toBe("Tortilla de papas");
+    const firstId = result.current.activeConversationId;
+    expect(result.current.activeConversation.title).toBe("Tortilla de papas");
 
     act(() => {
-      result.current.createSession();
+      result.current.createConversation();
     });
 
-    const secondSessionId = result.current.activeSessionId;
-    expect(secondSessionId).not.toBe(firstSessionId);
-    expect(result.current.sessions).toHaveLength(2);
+    const secondId = result.current.activeConversationId;
+    expect(secondId).not.toBe(firstId);
+    expect(result.current.conversations).toHaveLength(2);
     expect(result.current.messages).toHaveLength(0);
 
     await act(async () => {
-      await result.current.sendMessage({ text: "Tengo arroz", files: [] });
+      await result.current.sendMessage({ text: "Hola", files: [] });
     });
 
     expect(result.current.conversationId).toBe("conv-b");
 
     act(() => {
-      result.current.selectSession(firstSessionId);
+      result.current.selectConversation(firstId);
     });
     expect(result.current.conversationId).toBe("conv-a");
-    expect(result.current.activeSession.title).toBe("Tortilla de papas");
+    expect(result.current.activeConversation.title).toBe("Tortilla de papas");
 
     await act(async () => {
-      await result.current.deleteSession(firstSessionId);
+      await result.current.deleteConversation(firstId);
     });
     expect(resetConversationMock).toHaveBeenCalledWith("conv-a");
-    expect(result.current.sessions).toHaveLength(1);
-    expect(result.current.activeSessionId).toBe(secondSessionId);
+    expect(result.current.conversations).toHaveLength(1);
+    expect(result.current.activeConversationId).toBe(secondId);
   });
 
-  it("sigue resolviendo la petición en segundo plano al cambiar de chat y guarda la respuesta en el chat original", async () => {
+  it("sigue resolviendo la petición en segundo plano al cambiar de chat", async () => {
     let resolveFirst: ((res: ChatResponse) => void) | null = null;
     const captured: { signal: AbortSignal | null } = { signal: null };
 
@@ -248,9 +254,8 @@ describe("useChat", () => {
     };
 
     const { result } = renderHook(() => useChat({ apiClient }));
-    const chatAId = result.current.activeSessionId;
+    const chatAId = result.current.activeConversationId;
 
-    // Enviar mensaje en Chat A (queda pendiente)
     let sendAPromise: Promise<boolean>;
     act(() => {
       sendAPromise = result.current.sendMessage({
@@ -261,35 +266,35 @@ describe("useChat", () => {
 
     expect(result.current.status).toBe("sending");
 
-    // Crear y cambiar a Chat B mientras Chat A sigue en curso
     act(() => {
-      result.current.createSession();
+      result.current.createConversation();
     });
 
-    const chatBId = result.current.activeSessionId;
+    const chatBId = result.current.activeConversationId;
     expect(chatBId).not.toBe(chatAId);
     expect(result.current.status).toBe("idle");
     expect(captured.signal?.aborted).toBe(false);
-    expect(result.current.runtimeBySession[chatAId]?.status).toBe("sending");
+    expect(result.current.runtimeByConversation[chatAId]?.status).toBe(
+      "sending"
+    );
 
-    // Chat A termina de responder en segundo plano
     await act(async () => {
       resolveFirst?.({
         conversationId: "conv-bg",
+        kind: "recipes",
         message: "Fideos con salsa rápida listos",
-        detectedIngredients: ["fideos", "tomate"],
+        ingredients: ["fideos", "tomate"],
+        uncertainIngredients: [],
         recipes: [],
       });
       await sendAPromise!;
     });
 
-    // Seguimos en Chat B sin interrupciones
-    expect(result.current.activeSessionId).toBe(chatBId);
+    expect(result.current.activeConversationId).toBe(chatBId);
     expect(result.current.messages).toHaveLength(0);
 
-    // Volvemos a Chat A y la respuesta de la IA ya está guardada ahí
     act(() => {
-      result.current.selectSession(chatAId);
+      result.current.selectConversation(chatAId);
     });
     expect(result.current.conversationId).toBe("conv-bg");
     expect(result.current.status).toBe("idle");

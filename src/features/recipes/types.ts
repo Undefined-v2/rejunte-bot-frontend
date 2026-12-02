@@ -7,4 +7,11 @@ export interface Recipe {
   usedIngredients: string[];
   missingIngredients: string[];
   steps: string[];
+  healthyAlternative: boolean;
+}
+
+export interface FavoriteRecipe {
+  id: string;
+  recipe: Recipe;
+  savedAt: number;
 }
