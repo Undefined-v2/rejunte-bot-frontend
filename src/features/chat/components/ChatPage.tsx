@@ -24,7 +24,7 @@ const MODALITIES = [
 ] as const;
 
 export function ChatPage() {
-  const [view, setView] = useState<"chat" | "list" | "favorites">("chat");
+  const [view, setView] = useState<"chat" | "list" | "favorites">("list");
   const [draftText, setDraftText] = useState("");
   const [stagedAttachments, setStagedAttachments] = useState<
     StagedAttachment[]
