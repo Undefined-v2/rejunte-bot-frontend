@@ -152,27 +152,27 @@ export function ChatListView({
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="truncate text-[15px] font-bold text-[var(--ink-primary)]">
+                      <span className="truncate text-[16.5px] font-bold text-[var(--ink-primary)]">
                         {conversation.title}
                       </span>
-                      <span className="shrink-0 text-[11.5px] font-medium tabular-nums text-[var(--ink-muted)]">
+                      <span className="shrink-0 text-[12.5px] font-medium tabular-nums text-[var(--ink-muted)]">
                         {formatConversationTime(conversation.updatedAt)}
                       </span>
                     </div>
 
                     {isSending ? (
-                      <p className="mt-0.5 truncate text-[13px] font-semibold text-[var(--accent-bot)]">
+                      <p className="mt-0.5 truncate text-[14.5px] font-semibold text-[var(--accent-bot)]">
                         {runtime?.progress?.message ?? "Enviando…"}
                       </p>
                     ) : (
-                      <p className="mt-0.5 truncate text-[13px] text-[var(--ink-secondary)]">
+                      <p className="mt-0.5 truncate text-[14.5px] text-[var(--ink-secondary)]">
                         {getLastPreview(conversation)}
                       </p>
                     )}
 
                     {recipesCount > 0 && (
                       <div className="mt-1.5">
-                        <span className="inline-block rounded-pill bg-[var(--bubble-out)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ink-primary)]">
+                        <span className="inline-block rounded-pill bg-[var(--bubble-out)] px-2.5 py-0.5 text-[12.5px] font-semibold text-[var(--ink-primary)]">
                           {recipesCount === 1
                             ? "1 receta"
                             : `${recipesCount} recetas`}

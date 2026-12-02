@@ -52,7 +52,7 @@ export function ThinkingIndicator({
 
         <span
           key={displayText}
-          className="animate-text-fade min-w-0 flex-1 text-[13.5px] font-medium leading-snug text-[var(--ink-primary)]"
+          className="animate-text-fade min-w-0 flex-1 text-[15px] font-medium leading-snug text-[var(--ink-primary)]"
         >
           {displayText}
         </span>
@@ -60,7 +60,7 @@ export function ThinkingIndicator({
         <button
           type="button"
           onClick={onCancel}
-          className="btn-press shrink-0 rounded-pill border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-2.5 py-1 text-[12px] font-semibold text-[var(--ink-secondary)] hover:border-[var(--accent-warm)] hover:text-[var(--accent-warm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+          className="btn-press shrink-0 rounded-pill border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-1 text-[13px] font-semibold text-[var(--ink-secondary)] hover:border-[var(--accent-warm)] hover:text-[var(--accent-warm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
         >
           Cancelar
         </button>

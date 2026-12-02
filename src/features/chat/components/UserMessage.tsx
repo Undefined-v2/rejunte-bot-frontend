@@ -33,7 +33,7 @@ export function UserMessage({
       }`}
     >
       <div
-        className={`relative max-w-[88%] border border-[var(--bubble-out-border)] bg-[var(--bubble-out)] px-3.5 py-2.5 text-[14.5px] leading-[1.45] text-[var(--ink-primary)] shadow-[0_1px_2.5px_rgba(20,25,22,0.1)] ${
+        className={`relative max-w-[88%] border border-[var(--bubble-out-border)] bg-[var(--bubble-out)] px-4 py-3 text-[16px] leading-[1.5] text-[var(--ink-primary)] shadow-[0_1px_2.5px_rgba(20,25,22,0.1)] ${
           isFirstInGroup
             ? "rounded-bubble rounded-tr-bubble-tail"
             : "rounded-bubble"
@@ -79,7 +79,7 @@ export function UserMessage({
 
         {time && (
           <div className="mt-1.5 flex items-center justify-end gap-1 select-none">
-            <span className="text-[11px] font-medium leading-none tabular-nums text-[var(--ink-muted)]">
+            <span className="text-[12px] font-medium leading-none tabular-nums text-[var(--ink-muted)]">
               {time}
             </span>
             <CheckCheck

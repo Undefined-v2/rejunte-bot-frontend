@@ -12,15 +12,15 @@ export function IngredientChips({ ingredients }: IngredientChipsProps) {
   }
 
   return (
-    <div className="mt-2.5">
-      <p className="text-[12px] font-semibold text-[var(--ink-muted)]">
+    <div className="mt-3">
+      <p className="text-[13.5px] font-semibold text-[var(--ink-muted)]">
         Tenés:
       </p>
       <div className="mt-1.5 flex flex-wrap gap-1.5">
         {ingredients.map((item, index) => (
           <span
             key={`${listId}-${index}-${item}`}
-            className="rounded-pill border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--ink-primary)]"
+            className="rounded-pill border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-0.5 text-[13.5px] font-medium text-[var(--ink-primary)]"
           >
             {item}
           </span>

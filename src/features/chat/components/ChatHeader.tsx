@@ -49,10 +49,10 @@ export function ChatHeader({
           <RejunteAvatar className="size-9" />
 
           <div className="min-w-0">
-            <h1 className="truncate text-[15.5px] font-bold leading-tight text-[var(--ink-primary)]">
+            <h1 className="truncate text-[17px] font-bold leading-tight text-[var(--ink-primary)]">
               {title === "Nuevo chat" ? "Rejunte" : title}
             </h1>
-            <p className="truncate text-[12px] font-medium leading-tight text-[var(--ink-muted)]">
+            <p className="truncate text-[13px] font-medium leading-tight text-[var(--ink-muted)]">
               {isSending ? (
                 <span className="font-semibold text-[var(--accent-bot)]">
                   {progressMessage ?? "Enviando…"}
@@ -81,7 +81,7 @@ export function ChatHeader({
             type="button"
             onClick={onCreateConversation}
             aria-label="Nuevo chat"
-            className="btn-press flex h-9 items-center gap-1 rounded-pill border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 text-[12px] font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-bot)] hover:bg-[var(--surface-chrome)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+            className="btn-press flex h-9 items-center gap-1 rounded-pill border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 text-[13px] font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-bot)] hover:bg-[var(--surface-chrome)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
           >
             <Plus className="size-3.5" strokeWidth={2} aria-hidden="true" />
             Nuevo

@@ -217,7 +217,7 @@ export function Composer({
                   onKeyDown={handleKeyDown}
                   onPaste={handlePaste}
                   placeholder="Escribí tus ingredientes…"
-                  className="chat-composer-textarea bg-transparent py-0.5 flex items-center text-[14.5px] leading-[1.35] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
+                  className="chat-composer-textarea bg-transparent py-0.5 flex items-center text-[16px] leading-[1.4] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
                 />
 
                 {/* Literal live camera button */}

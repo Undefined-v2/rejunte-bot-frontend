@@ -151,11 +151,11 @@ export function RecipeCard({
       taccBadgeLabel?.toLowerCase();
 
   return (
-    <article className="mt-3 rounded-card border border-[var(--border-hairline)] bg-[var(--surface-card)] p-3.5 text-[var(--ink-primary)]">
+    <article className="mt-3 rounded-card border border-[var(--border-hairline)] bg-[var(--surface-card)] p-4 text-[var(--ink-primary)]">
       {/* Header: optional healthy badge, title & actions */}
       {recipe.healthyAlternative && (
-        <div className="mb-1.5">
-          <span className="inline-block rounded-pill border border-[var(--bubble-out-border)] bg-[var(--bubble-out)] px-2.5 py-0.5 text-[11.5px] font-semibold text-[var(--ink-primary)]">
+        <div className="mb-2">
+          <span className="inline-block rounded-pill border border-[var(--bubble-out-border)] bg-[var(--bubble-out)] px-3 py-0.5 text-[12.5px] font-semibold text-[var(--ink-primary)]">
             Opción más saludable
           </span>
         </div>
@@ -163,12 +163,12 @@ export function RecipeCard({
 
       <div className="flex items-start justify-between gap-2.5">
         <div className="min-w-0 flex-1">
-          <h3 className="text-[15.5px] font-bold leading-snug text-[var(--ink-primary)]">
+          <h3 className="text-[18px] font-bold leading-snug text-[var(--ink-primary)]">
             {recipe.name}
           </h3>
 
           {metaItems.length > 0 && (
-            <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12.5px] tabular-nums text-[var(--ink-secondary)]">
+            <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[14px] tabular-nums text-[var(--ink-secondary)]">
               {metaItems.map((item, idx) => (
                 <React.Fragment key={item.key}>
                   {idx > 0 && (
@@ -222,7 +222,7 @@ export function RecipeCard({
             type="button"
             onClick={handleCopy}
             aria-label={`Copiar receta ${recipe.name}`}
-            className="btn-press flex h-9 items-center rounded-pill border border-[var(--border-hairline)] bg-[var(--surface-chrome)] px-3 text-[12px] font-semibold text-[var(--ink-secondary)] hover:border-[var(--accent-bot)] hover:text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+            className="btn-press flex h-9 items-center rounded-pill border border-[var(--border-hairline)] bg-[var(--surface-chrome)] px-3 text-[13px] font-semibold text-[var(--ink-secondary)] hover:border-[var(--accent-bot)] hover:text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
           >
             {copied ? "¡Copiada!" : "Copiar receta"}
           </button>
@@ -230,17 +230,17 @@ export function RecipeCard({
       </div>
 
       {recipe.description && (
-        <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">
+        <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--ink-secondary)]">
           {recipe.description}
         </p>
       )}
 
       {/* Flat hairline-separated Nutrition & TACC section */}
       {showNutrition && nutrition && (
-        <div className="mt-3 border-t border-[var(--border-hairline)] pt-2.5">
+        <div className="mt-3.5 border-t border-[var(--border-hairline)] pt-3">
           {hasMacros && (
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[12.5px] tabular-nums">
-              <span className="text-[11.5px] font-semibold text-[var(--ink-muted)]">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[14px] tabular-nums">
+              <span className="text-[13px] font-semibold text-[var(--ink-muted)]">
                 Por porción:
               </span>
               <div className="flex flex-wrap items-center gap-x-1.5 text-[var(--ink-secondary)]">
@@ -271,13 +271,13 @@ export function RecipeCard({
 
           {hasTacc && (
             <div
-              className={`flex flex-wrap items-center gap-1.5 ${
+              className={`flex flex-wrap items-center gap-2 ${
                 hasMacros ? "mt-2" : ""
               }`}
             >
               {taccBadgeLabel && (
                 <span
-                  className={`rounded-pill px-2.5 py-0.5 text-[11.5px] font-semibold ${
+                  className={`rounded-pill px-2.5 py-0.5 text-[13px] font-semibold ${
                     nutrition.glutenFree
                       ? "border border-[var(--bubble-out-border)] bg-[var(--bubble-out)] text-[var(--ink-primary)]"
                       : "border border-[var(--accent-warm-border)] bg-[var(--accent-warm-bg)] text-[var(--accent-warm)]"
@@ -287,7 +287,7 @@ export function RecipeCard({
                 </span>
               )}
               {showTaccNote && (
-                <span className="text-[12px] leading-snug text-[var(--ink-secondary)]">
+                <span className="text-[13.5px] leading-snug text-[var(--ink-secondary)]">
                   {nutrition.taccNote}
                 </span>
               )}
@@ -297,13 +297,13 @@ export function RecipeCard({
       )}
 
       {/* Ingredients: clean inline list for "Tenés", highlighted pills only for "Te falta" */}
-      <div className="mt-3 border-t border-[var(--border-hairline)] pt-2.5">
+      <div className="mt-3.5 border-t border-[var(--border-hairline)] pt-3">
         {recipe.usedIngredients.length > 0 && (
           <div>
-            <p className="text-[12px] font-bold text-[var(--ink-primary)]">
+            <p className="text-[13.5px] font-bold text-[var(--ink-primary)]">
               Tenés
             </p>
-            <ul className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13.5px] leading-snug text-[var(--ink-secondary)]">
+            <ul className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[15px] leading-relaxed text-[var(--ink-secondary)]">
               {recipe.usedIngredients.map((item, index) => (
                 <li
                   key={`${cardId}-used-${index}-${item}`}
@@ -324,21 +324,21 @@ export function RecipeCard({
           </div>
         )}
 
-        <div className={recipe.usedIngredients.length > 0 ? "mt-2.5" : ""}>
+        <div className={recipe.usedIngredients.length > 0 ? "mt-3" : ""}>
           {recipe.missingIngredients.length === 0 ? (
-            <p className="inline-block rounded-pill bg-[var(--bubble-out)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--ink-primary)]">
+            <p className="inline-block rounded-pill bg-[var(--bubble-out)] px-3 py-0.5 text-[13.5px] font-semibold text-[var(--ink-primary)]">
               ¡Tenés todo!
             </p>
           ) : (
             <div>
-              <p className="text-[12px] font-bold text-[var(--accent-warm)]">
+              <p className="text-[13.5px] font-bold text-[var(--accent-warm)]">
                 Te falta
               </p>
               <ul className="mt-1.5 flex flex-wrap gap-1.5">
                 {recipe.missingIngredients.map((item, index) => (
                   <li
                     key={`${cardId}-missing-${index}-${item}`}
-                    className="rounded-pill border border-[var(--accent-warm-border)] bg-[var(--accent-warm-bg)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--accent-warm)]"
+                    className="rounded-pill border border-[var(--accent-warm-border)] bg-[var(--accent-warm-bg)] px-3 py-0.5 text-[13.5px] font-medium text-[var(--accent-warm)]"
                   >
                     {item}
                   </li>
@@ -350,24 +350,24 @@ export function RecipeCard({
       </div>
 
       {/* Steps */}
-      <div className="mt-3 border-t border-[var(--border-hairline)] pt-2.5">
+      <div className="mt-3.5 border-t border-[var(--border-hairline)] pt-3">
         {stepsExpanded ? (
           <div>
             <div className="flex items-center justify-between">
-              <p className="text-[12px] font-bold text-[var(--ink-primary)]">
+              <p className="text-[13.5px] font-bold text-[var(--ink-primary)]">
                 Pasos
               </p>
               {defaultCollapsed && (
                 <button
                   type="button"
                   onClick={() => setStepsExpanded(false)}
-                  className="text-[12px] font-semibold text-[var(--accent-bot)] hover:underline"
+                  className="text-[13.5px] font-semibold text-[var(--accent-bot)] hover:underline"
                 >
                   Ocultar pasos
                 </button>
               )}
             </div>
-            <ol className="mt-1.5 space-y-1.5 text-[13.5px] leading-[1.45] text-[var(--ink-primary)]">
+            <ol className="mt-2 space-y-2 text-[15px] leading-[1.55] text-[var(--ink-primary)]">
               {recipe.steps.map((step, index) => (
                 <li
                   key={`${cardId}-step-${index}-${step}`}
@@ -385,7 +385,7 @@ export function RecipeCard({
           <button
             type="button"
             onClick={() => setStepsExpanded(true)}
-            className="text-[13px] font-semibold text-[var(--accent-bot)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+            className="text-[14.5px] font-semibold text-[var(--accent-bot)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
           >
             Ver pasos ({recipe.steps.length})
           </button>

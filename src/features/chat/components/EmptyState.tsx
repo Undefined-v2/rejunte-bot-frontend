@@ -29,11 +29,11 @@ export function EmptyState({
         className="h-9 w-auto dark:brightness-0 dark:invert"
       />
 
-      <h2 className="mt-4 font-serif text-[24px] font-medium leading-tight text-[var(--ink-primary)]">
+      <h2 className="mt-4 font-serif text-[26px] font-medium leading-tight text-[var(--ink-primary)]">
         ¿Qué tenés hoy en casa?
       </h2>
 
-      <p className="mt-2 text-[14px] leading-relaxed text-[var(--ink-secondary)]">
+      <p className="mt-2.5 text-[15.5px] leading-relaxed text-[var(--ink-secondary)]">
         Mandá una foto de la heladera, un video, un audio o escribime qué
         ingredientes tenés y te armo recetas posibles.
       </p>
@@ -42,15 +42,15 @@ export function EmptyState({
       <button
         type="button"
         onClick={onOpenCamera}
-        className="btn-press mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-card bg-[var(--accent-bot)] px-4 py-2.5 text-[14px] font-semibold text-white shadow-sm hover:bg-[var(--accent-bot-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+        className="btn-press mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-card bg-[var(--accent-bot)] px-4 py-3 text-[15.5px] font-semibold text-white shadow-sm hover:bg-[var(--accent-bot-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
       >
-        <Camera className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+        <Camera className="size-[19px]" strokeWidth={1.75} aria-hidden="true" />
         Sacá una foto de tu heladera
       </button>
 
       {/* Secondary text starters */}
       <div className="mt-5 w-full">
-        <p className="mb-2 text-left text-[12px] font-semibold text-[var(--ink-muted)]">
+        <p className="mb-2 text-left text-[13.5px] font-semibold text-[var(--ink-muted)]">
           O probá escribiendo:
         </p>
         <div className="flex flex-col gap-2">
@@ -59,7 +59,7 @@ export function EmptyState({
               key={example}
               type="button"
               onClick={() => onSelectExample(example)}
-              className="btn-press flex min-h-10 w-full items-center gap-2.5 rounded-card border border-[var(--bubble-in-border)] bg-[var(--bubble-in)] px-3.5 py-2.5 text-left text-[13.5px] font-medium text-[var(--ink-primary)] shadow-[0_1px_2px_rgba(20,25,22,0.05)] hover:border-[var(--accent-bot)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+              className="btn-press flex min-h-11 w-full items-center gap-2.5 rounded-card border border-[var(--bubble-in-border)] bg-[var(--bubble-in)] px-3.5 py-2.5 text-left text-[15px] font-medium text-[var(--ink-primary)] shadow-[0_1px_2px_rgba(20,25,22,0.05)] hover:border-[var(--accent-bot)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
             >
               <MessageSquareText
                 className="size-4 shrink-0 text-[var(--ink-muted)]"
