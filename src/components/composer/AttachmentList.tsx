@@ -1,0 +1,118 @@
+"use client";
+
+import React from "react";
+import type { AttachmentKind } from "@/api/types";
+
+export interface StagedAttachment {
+  id: string;
+  file: File;
+  kind: AttachmentKind | null;
+  previewUrl: string | null;
+  error: string | null;
+}
+
+interface AttachmentListProps {
+  items: StagedAttachment[];
+  batchErrors: string[];
+  onRemove: (id: string) => void;
+}
+
+export function AttachmentList({
+  items,
+  batchErrors,
+  onRemove,
+}: AttachmentListProps) {
+  if (items.length === 0 && batchErrors.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="z-20 flex shrink-0 flex-col gap-2 border-t border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-2">
+      {batchErrors.map((err) => (
+        <p
+          key={err}
+          role="alert"
+          className="text-[12.5px] font-medium text-[var(--accent-warm)]"
+        >
+          {err}
+        </p>
+      ))}
+
+      {items.length > 0 && (
+        <ul className="flex flex-col gap-2">
+          {items.map((item) => (
+            <li
+              key={item.id}
+              className={`flex items-center justify-between gap-2.5 rounded-xl border px-2.5 py-2 ${
+                item.error
+                  ? "border-[var(--accent-warm-border)] bg-[var(--accent-warm-bg)]"
+                  : "border-[var(--border-hairline)] bg-[var(--surface-chrome)]"
+              }`}
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                {item.kind === "image" && item.previewUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={item.previewUrl}
+                    alt={item.file.name}
+                    className="size-10 shrink-0 rounded-lg border border-black/15 object-cover"
+                  />
+                ) : item.kind === "video" && item.previewUrl ? (
+                  <video
+                    src={item.previewUrl}
+                    muted
+                    playsInline
+                    preload="metadata"
+                    className="size-10 shrink-0 rounded-lg bg-black object-cover"
+                  />
+                ) : item.kind === "audio" && item.previewUrl ? (
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="truncate text-[12px] font-semibold text-[var(--ink-primary)]">
+                      {item.file.name}
+                    </span>
+                    <audio
+                      src={item.previewUrl}
+                      controls
+                      preload="metadata"
+                      className="h-8 w-full"
+                    />
+                  </div>
+                ) : (
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-subtle)] text-[11px] font-bold text-[var(--ink-secondary)]">
+                    !
+                  </div>
+                )}
+
+                {!(item.kind === "audio" && item.previewUrl) && (
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[12.5px] font-semibold text-[var(--ink-primary)]">
+                      {item.file.name}
+                    </p>
+                    {item.error ? (
+                      <p className="text-[11.5px] leading-snug font-medium text-[var(--accent-warm)]">
+                        {item.error}
+                      </p>
+                    ) : (
+                      <p className="text-[11px] text-[var(--ink-muted)]">
+                        {(item.file.size / (1024 * 1024)).toFixed(1)} MB
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onRemove(item.id)}
+                aria-label={`Quitar ${item.file.name}`}
+                className="flex size-7 shrink-0 items-center justify-center rounded-full text-[var(--ink-secondary)] transition-colors hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+              >
+                ✕
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
