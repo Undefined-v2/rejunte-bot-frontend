@@ -37,8 +37,8 @@ export function IPhoneFrame({ children }: IPhoneFrameProps) {
             <span className="w-12 tabular-nums">9:41</span>
 
             {/* Dynamic Island */}
-            <div className="flex h-[26px] w-[104px] items-center justify-end rounded-full bg-[#111312] px-2.5">
-              <span className="size-2.5 rounded-full bg-[#1F2933] ring-1 ring-white/10" />
+            <div className="flex h-[26px] w-[104px] items-center justify-end rounded-pill bg-[#0F1110] px-2.5 ring-1 ring-white/10">
+              <span className="size-2.5 rounded-pill bg-[#1F2933] ring-1 ring-white/15" />
             </div>
 
             {/* Signal, Wi-Fi, Battery */}
@@ -94,7 +94,7 @@ export function IPhoneFrame({ children }: IPhoneFrameProps) {
             aria-hidden="true"
             className="hidden md:flex shrink-0 items-center justify-center bg-[var(--surface-chrome)] pt-1 pb-2"
           >
-            <div className="h-[4px] w-[124px] rounded-full bg-[var(--ink-primary)]/25" />
+            <div className="h-[4px] w-[124px] rounded-pill bg-[var(--ink-primary)]/25" />
           </div>
         </div>
       </div>

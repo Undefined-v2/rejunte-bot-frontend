@@ -43,7 +43,9 @@ export function AssistantMessage({
     >
       <div
         className={`relative max-w-[92%] border border-[var(--bubble-in-border)] bg-[var(--bubble-in)] px-3.5 py-2.5 text-[14.5px] leading-[1.45] text-[var(--ink-primary)] shadow-[0_1px_2.5px_rgba(20,25,22,0.1)] ${
-          isFirstInGroup ? "rounded-2xl rounded-tl-[5px]" : "rounded-2xl"
+          isFirstInGroup
+            ? "rounded-bubble rounded-tl-bubble-tail"
+            : "rounded-bubble"
         }`}
       >
         {response.message && (
@@ -62,7 +64,7 @@ export function AssistantMessage({
               {response.uncertainIngredients.map((item, index) => (
                 <div
                   key={`${msgId}-uncertain-${index}-${item}`}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-2"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-2"
                 >
                   <span className="text-[13.5px] font-semibold text-[var(--ink-primary)]">
                     ¿{item}?
@@ -73,14 +75,14 @@ export function AssistantMessage({
                       <button
                         type="button"
                         onClick={() => onQuickReply(`sí, es ${item}`)}
-                        className="rounded-lg bg-[var(--accent-bot)] px-3 py-1 text-[12px] font-semibold text-white transition-colors hover:bg-[var(--accent-bot-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+                        className="btn-press min-h-9 rounded-control bg-[var(--accent-bot)] px-3.5 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[var(--accent-bot-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
                       >
                         Sí
                       </button>
                       <button
                         type="button"
                         onClick={() => onQuickReply(`no tengo ${item}`)}
-                        className="rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-chrome)] px-3 py-1 text-[12px] font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-warm)] hover:text-[var(--accent-warm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+                        className="btn-press min-h-9 rounded-control border border-[var(--border-hairline)] bg-[var(--surface-chrome)] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-warm)] hover:text-[var(--accent-warm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
                       >
                         No
                       </button>
@@ -98,7 +100,7 @@ export function AssistantMessage({
               <button
                 type="button"
                 onClick={onOpenCamera}
-                className="rounded-xl bg-[var(--accent-bot)] px-3 py-1.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[var(--accent-bot-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+                className="btn-press min-h-9 rounded-control bg-[var(--accent-bot)] px-3.5 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[var(--accent-bot-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
               >
                 Sacar foto
               </button>
@@ -107,7 +109,7 @@ export function AssistantMessage({
               <button
                 type="button"
                 onClick={onStartRecording}
-                className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-1.5 text-[12.5px] font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-bot)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+                className="btn-press min-h-9 rounded-control border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-bot)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
               >
                 Grabar audio
               </button>
@@ -116,7 +118,7 @@ export function AssistantMessage({
               <button
                 type="button"
                 onClick={onFocusInput}
-                className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-1.5 text-[12.5px] font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-bot)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+                className="btn-press min-h-9 rounded-control border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-bot)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
               >
                 Escribir ingredientes
               </button>

@@ -108,7 +108,7 @@ export function ConfirmDialog({
       aria-labelledby={titleId}
       aria-describedby={descId}
       {...({ closedby: "any" } as Record<string, string>)}
-      className="confirm-dialog m-auto w-[min(340px,calc(100vw-2rem))] rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-chrome)] p-5 text-[var(--ink-primary)] shadow-[0_24px_60px_-16px_rgba(20,25,22,0.35)]"
+      className="confirm-dialog m-auto w-[min(340px,calc(100vw-2rem))] rounded-bubble border border-[var(--border-hairline)] bg-[var(--surface-chrome)] p-5 text-[var(--ink-primary)] shadow-[0_24px_60px_-16px_rgba(20,25,22,0.35)]"
     >
       <h1
         id={titleId}
@@ -132,14 +132,14 @@ export function ConfirmDialog({
           type="submit"
           value="cancel"
           autoFocus
-          className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-4 py-2 text-[13.5px] font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-bot)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+          className="btn-press min-h-9 rounded-control border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-4 py-2 text-[13.5px] font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-bot)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
         >
           {cancelLabel}
         </button>
         <button
           type="submit"
           value="confirm"
-          className="rounded-xl bg-[var(--accent-bot)] px-4 py-2 text-[13.5px] font-semibold text-white transition-colors hover:bg-[var(--accent-bot-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+          className="btn-press min-h-9 rounded-control bg-[var(--accent-bot)] px-4 py-2 text-[13.5px] font-semibold text-white hover:bg-[var(--accent-bot-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
         >
           {confirmLabel}
         </button>

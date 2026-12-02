@@ -1,5 +1,6 @@
 "use client";
 
+import { Camera, Mic, Type, Video } from "lucide-react";
 import Image from "next/image";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import rejunteLogo from "@/assets/img/rejunte-logo.webp";
@@ -15,7 +16,12 @@ import type { StagedAttachment } from "./composer/AttachmentList";
 import { Composer, type ComposerHandle } from "./composer/Composer";
 import { MessageList } from "./MessageList";
 
-const MODALITIES = ["Foto", "Video", "Audio", "Texto"];
+const MODALITIES = [
+  { label: "Foto", Icon: Camera },
+  { label: "Video", Icon: Video },
+  { label: "Audio", Icon: Mic },
+  { label: "Texto", Icon: Type },
+] as const;
 
 export function ChatPage() {
   const [view, setView] = useState<"chat" | "list" | "favorites">("chat");
@@ -238,16 +244,18 @@ export function ChatPage() {
             posibles con esos ingredientes.
           </p>
 
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {MODALITIES.map((mode) => (
-              <span
-                key={mode}
-                className="rounded-full border border-[var(--border-hairline)] bg-[var(--surface-chrome)] px-2.5 py-0.5 text-[12.5px] font-semibold text-[var(--ink-primary)]"
-              >
-                {mode}
-              </span>
+          <ul className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] font-medium text-[var(--ink-secondary)]">
+            {MODALITIES.map(({ label, Icon }) => (
+              <li key={label} className="inline-flex items-center gap-1.5">
+                <Icon
+                  className="size-3.5 text-[var(--accent-bot)]"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <span>{label}</span>
+              </li>
             ))}
-          </div>
+          </ul>
 
           <p className="mt-5 text-[13px] leading-relaxed text-[var(--ink-muted)]">
             Podés crear múltiples chats y guardar tus recetas favoritas en el
@@ -301,7 +309,7 @@ export function ChatPage() {
 
               {isDragging && (
                 <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-[var(--accent-bot)]/15 backdrop-blur-[2px]">
-                  <div className="rounded-2xl border-2 border-dashed border-[var(--accent-bot)] bg-[var(--surface-chrome)] px-5 py-4 text-center shadow-lg">
+                  <div className="rounded-bubble border-2 border-dashed border-[var(--accent-bot)] bg-[var(--surface-chrome)] px-5 py-4 text-center shadow-lg">
                     <p className="text-[15px] font-bold text-[var(--ink-primary)]">
                       Soltá tus archivos acá
                     </p>

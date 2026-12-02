@@ -1,5 +1,6 @@
 "use client";
 
+import { Heart } from "lucide-react";
 import React, { useId, useState } from "react";
 import type { Recipe } from "../types";
 
@@ -90,17 +91,50 @@ export function RecipeCard({
     }
   };
 
-  const hasBadges =
-    recipe.timeMinutes !== null ||
-    Boolean(recipe.difficulty) ||
-    recipe.servings !== null;
+  const metaItems: Array<{ key: string; label: string; accent?: boolean }> = [];
+  if (recipe.timeMinutes !== null) {
+    metaItems.push({
+      key: "time",
+      label: `${recipe.timeMinutes} min`,
+      accent: true,
+    });
+  }
+  if (recipe.difficulty) {
+    metaItems.push({ key: "difficulty", label: recipe.difficulty });
+  }
+  if (recipe.servings !== null) {
+    metaItems.push({
+      key: "servings",
+      label:
+        recipe.servings === 1 ? "1 porción" : `${recipe.servings} porciones`,
+    });
+  }
 
   const nutrition = recipe.nutrition;
-  const hasMacros =
-    nutrition !== null &&
-    (nutrition.calories !== null ||
-      nutrition.carbsGrams !== null ||
-      nutrition.proteinGrams !== null);
+  const macroItems: Array<{ key: string; label: string; strong?: boolean }> = [];
+  if (nutrition) {
+    if (nutrition.calories !== null) {
+      macroItems.push({
+        key: "kcal",
+        label: `${nutrition.calories} kcal`,
+        strong: true,
+      });
+    }
+    if (nutrition.carbsGrams !== null) {
+      macroItems.push({
+        key: "carbs",
+        label: `${nutrition.carbsGrams} g carbos`,
+      });
+    }
+    if (nutrition.proteinGrams !== null) {
+      macroItems.push({
+        key: "protein",
+        label: `${nutrition.proteinGrams} g proteína`,
+      });
+    }
+  }
+
+  const hasMacros = macroItems.length > 0;
   const hasTacc =
     nutrition !== null &&
     (nutrition.glutenFree !== null || Boolean(nutrition.taccNote));
@@ -117,19 +151,45 @@ export function RecipeCard({
       taccBadgeLabel?.toLowerCase();
 
   return (
-    <article className="mt-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-3 text-[var(--ink-primary)]">
+    <article className="mt-3 rounded-card border border-[var(--border-hairline)] bg-[var(--surface-card)] p-3.5 text-[var(--ink-primary)]">
+      {/* Header: optional healthy badge, title & actions */}
       {recipe.healthyAlternative && (
         <div className="mb-1.5">
-          <span className="inline-block rounded-full border border-[var(--bubble-out-border)] bg-[var(--bubble-out)] px-2.5 py-0.5 text-[11.5px] font-semibold text-[var(--ink-primary)]">
+          <span className="inline-block rounded-pill border border-[var(--bubble-out-border)] bg-[var(--bubble-out)] px-2.5 py-0.5 text-[11.5px] font-semibold text-[var(--ink-primary)]">
             Opción más saludable
           </span>
         </div>
       )}
 
-      <div className="flex items-start justify-between gap-2">
-        <h3 className="text-[15px] font-bold leading-snug text-[var(--ink-primary)]">
-          {recipe.name}
-        </h3>
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[15.5px] font-bold leading-snug text-[var(--ink-primary)]">
+            {recipe.name}
+          </h3>
+
+          {metaItems.length > 0 && (
+            <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12.5px] tabular-nums text-[var(--ink-secondary)]">
+              {metaItems.map((item, idx) => (
+                <React.Fragment key={item.key}>
+                  {idx > 0 && (
+                    <span aria-hidden="true" className="text-[var(--ink-muted)]">
+                      ·
+                    </span>
+                  )}
+                  <span
+                    className={
+                      item.accent
+                        ? "font-semibold text-[var(--accent-bot)]"
+                        : "font-medium"
+                    }
+                  >
+                    {item.label}
+                  </span>
+                </React.Fragment>
+              ))}
+            </div>
+          )}
+        </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
           {onToggleFavorite && (
@@ -143,25 +203,18 @@ export function RecipeCard({
                   : `Guardar ${recipe.name} en favoritas`
               }
               title={isFavorite ? "Quitar de favoritas" : "Guardar en favoritas"}
-              className={`flex size-7 items-center justify-center rounded-lg border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)] ${
+              className={`btn-press flex size-9 items-center justify-center rounded-pill border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)] ${
                 isFavorite
                   ? "border-[var(--accent-warm-border)] bg-[var(--accent-warm-bg)] text-[var(--accent-warm)]"
                   : "border-[var(--border-hairline)] bg-[var(--surface-chrome)] text-[var(--ink-muted)] hover:border-[var(--accent-warm-border)] hover:text-[var(--accent-warm)]"
               }`}
             >
-              <svg
-                viewBox="0 0 20 20"
-                fill={isFavorite ? "currentColor" : "none"}
+              <Heart
                 className="size-4"
+                strokeWidth={1.75}
+                fill={isFavorite ? "currentColor" : "none"}
                 aria-hidden="true"
-              >
-                <path
-                  d="M10 16.5C10 16.5 3.5 12.4 3.5 7.6C3.5 5.3 5.2 3.5 7.3 3.5C8.6 3.5 9.5 4.2 10 5.1C10.5 4.2 11.4 3.5 12.7 3.5C14.8 3.5 16.5 5.3 16.5 7.6C16.5 12.4 10 16.5 10 16.5Z"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              />
             </button>
           )}
 
@@ -169,64 +222,49 @@ export function RecipeCard({
             type="button"
             onClick={handleCopy}
             aria-label={`Copiar receta ${recipe.name}`}
-            className="rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-chrome)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-bot)] hover:text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+            className="btn-press flex h-9 items-center rounded-pill border border-[var(--border-hairline)] bg-[var(--surface-chrome)] px-3 text-[12px] font-semibold text-[var(--ink-secondary)] hover:border-[var(--accent-bot)] hover:text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
           >
             {copied ? "¡Copiada!" : "Copiar receta"}
           </button>
         </div>
       </div>
 
-      {hasBadges && (
-        <div className="mt-1.5 flex flex-wrap gap-1.5">
-          {recipe.timeMinutes !== null && (
-            <span className="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-[12px] font-semibold text-[var(--accent-bot)]">
-              {recipe.timeMinutes} min
-            </span>
-          )}
-          {recipe.difficulty && (
-            <span className="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-[12px] font-medium text-[var(--ink-secondary)]">
-              {recipe.difficulty}
-            </span>
-          )}
-          {recipe.servings !== null && (
-            <span className="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-[12px] font-medium text-[var(--ink-secondary)]">
-              {recipe.servings === 1
-                ? "1 porción"
-                : `${recipe.servings} porciones`}
-            </span>
-          )}
-        </div>
-      )}
-
       {recipe.description && (
-        <p className="mt-2 text-[13.5px] leading-snug text-[var(--ink-secondary)]">
+        <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">
           {recipe.description}
         </p>
       )}
 
+      {/* Flat hairline-separated Nutrition & TACC section */}
       {showNutrition && nutrition && (
-        <div className="mt-2.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-chrome)] px-2.5 py-2">
+        <div className="mt-3 border-t border-[var(--border-hairline)] pt-2.5">
           {hasMacros && (
-            <div>
-              <p className="text-[11px] font-semibold text-[var(--ink-muted)]">
-                Aprox. por porción
-              </p>
-              <div className="mt-1 flex flex-wrap gap-1.5">
-                {nutrition.calories !== null && (
-                  <span className="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-[12px] font-semibold tabular-nums text-[var(--ink-primary)]">
-                    {nutrition.calories} kcal
-                  </span>
-                )}
-                {nutrition.carbsGrams !== null && (
-                  <span className="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-[12px] font-medium tabular-nums text-[var(--ink-secondary)]">
-                    {nutrition.carbsGrams} g carbos
-                  </span>
-                )}
-                {nutrition.proteinGrams !== null && (
-                  <span className="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-[12px] font-medium tabular-nums text-[var(--ink-secondary)]">
-                    {nutrition.proteinGrams} g proteína
-                  </span>
-                )}
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[12.5px] tabular-nums">
+              <span className="text-[11.5px] font-semibold text-[var(--ink-muted)]">
+                Por porción:
+              </span>
+              <div className="flex flex-wrap items-center gap-x-1.5 text-[var(--ink-secondary)]">
+                {macroItems.map((macro, idx) => (
+                  <React.Fragment key={macro.key}>
+                    {idx > 0 && (
+                      <span
+                        aria-hidden="true"
+                        className="text-[var(--ink-muted)]"
+                      >
+                        ·
+                      </span>
+                    )}
+                    <span
+                      className={
+                        macro.strong
+                          ? "font-semibold text-[var(--ink-primary)]"
+                          : "font-medium"
+                      }
+                    >
+                      {macro.label}
+                    </span>
+                  </React.Fragment>
+                ))}
               </div>
             </div>
           )}
@@ -234,12 +272,12 @@ export function RecipeCard({
           {hasTacc && (
             <div
               className={`flex flex-wrap items-center gap-1.5 ${
-                hasMacros ? "mt-2 border-t border-[var(--border-hairline)] pt-2" : ""
+                hasMacros ? "mt-2" : ""
               }`}
             >
               {taccBadgeLabel && (
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${
+                  className={`rounded-pill px-2.5 py-0.5 text-[11.5px] font-semibold ${
                     nutrition.glutenFree
                       ? "border border-[var(--bubble-out-border)] bg-[var(--bubble-out)] text-[var(--ink-primary)]"
                       : "border border-[var(--accent-warm-border)] bg-[var(--accent-warm-bg)] text-[var(--accent-warm)]"
@@ -258,46 +296,57 @@ export function RecipeCard({
         </div>
       )}
 
-      {recipe.usedIngredients.length > 0 && (
-        <div className="mt-2.5">
-          <p className="text-[12px] font-bold text-[var(--ink-primary)]">
-            Tenés
-          </p>
-          <ul className="mt-1 flex flex-wrap gap-1.5">
-            {recipe.usedIngredients.map((item, index) => (
-              <li
-                key={`${cardId}-used-${index}-${item}`}
-                className="rounded-md border border-[var(--border-hairline)] bg-[var(--surface-chrome)] px-2 py-0.5 text-[12px] text-[var(--ink-primary)]"
-              >
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <div className="mt-2.5">
-        {recipe.missingIngredients.length === 0 ? (
-          <p className="inline-block rounded-md bg-[var(--bubble-out)] px-2.5 py-0.5 text-[12.5px] font-semibold text-[var(--ink-primary)]">
-            ¡Tenés todo!
-          </p>
-        ) : (
+      {/* Ingredients: clean inline list for "Tenés", highlighted pills only for "Te falta" */}
+      <div className="mt-3 border-t border-[var(--border-hairline)] pt-2.5">
+        {recipe.usedIngredients.length > 0 && (
           <div>
-            <p className="text-[12px] font-bold text-[var(--accent-warm)]">
-              Te falta
+            <p className="text-[12px] font-bold text-[var(--ink-primary)]">
+              Tenés
             </p>
-            <ul className="mt-1 flex flex-wrap gap-1.5">
-              {recipe.missingIngredients.map((item, index) => (
+            <ul className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13.5px] leading-snug text-[var(--ink-secondary)]">
+              {recipe.usedIngredients.map((item, index) => (
                 <li
-                  key={`${cardId}-missing-${index}-${item}`}
-                  className="rounded-md border border-[var(--accent-warm-border)] bg-[var(--accent-warm-bg)] px-2 py-0.5 text-[12px] font-medium text-[var(--accent-warm)]"
+                  key={`${cardId}-used-${index}-${item}`}
+                  className="inline-flex items-center gap-1.5"
                 >
-                  {item}
+                  {index > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="text-[var(--ink-muted)]"
+                    >
+                      ·
+                    </span>
+                  )}
+                  <span className="text-[var(--ink-primary)]">{item}</span>
                 </li>
               ))}
             </ul>
           </div>
         )}
+
+        <div className={recipe.usedIngredients.length > 0 ? "mt-2.5" : ""}>
+          {recipe.missingIngredients.length === 0 ? (
+            <p className="inline-block rounded-pill bg-[var(--bubble-out)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--ink-primary)]">
+              ¡Tenés todo!
+            </p>
+          ) : (
+            <div>
+              <p className="text-[12px] font-bold text-[var(--accent-warm)]">
+                Te falta
+              </p>
+              <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                {recipe.missingIngredients.map((item, index) => (
+                  <li
+                    key={`${cardId}-missing-${index}-${item}`}
+                    className="rounded-pill border border-[var(--accent-warm-border)] bg-[var(--accent-warm-bg)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--accent-warm)]"
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Steps */}
@@ -320,7 +369,10 @@ export function RecipeCard({
             </div>
             <ol className="mt-1.5 space-y-1.5 text-[13.5px] leading-[1.45] text-[var(--ink-primary)]">
               {recipe.steps.map((step, index) => (
-                <li key={`${cardId}-step-${index}-${step}`} className="flex gap-2">
+                <li
+                  key={`${cardId}-step-${index}-${step}`}
+                  className="flex gap-2"
+                >
                   <span className="font-bold tabular-nums text-[var(--accent-bot)]">
                     {index + 1}.
                   </span>

@@ -1,3 +1,4 @@
+import { CheckCheck, Image as ImageIcon, Mic, Video } from "lucide-react";
 import React from "react";
 import { AudioPlayer } from "@/features/media";
 import type { AttachmentPreview } from "../types";
@@ -11,83 +12,12 @@ interface UserMessageProps {
 
 function AttachmentIcon({ kind }: { kind: AttachmentPreview["kind"] }) {
   if (kind === "video") {
-    return (
-      <svg
-        viewBox="0 0 20 20"
-        fill="none"
-        className="size-4 shrink-0"
-        aria-hidden="true"
-      >
-        <rect
-          x="2.5"
-          y="4.5"
-          width="11"
-          height="11"
-          rx="2"
-          stroke="currentColor"
-          strokeWidth="1.6"
-        />
-        <path
-          d="M13.5 8.2L17.5 6V14L13.5 11.8V8.2Z"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
+    return <Video className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />;
   }
   if (kind === "audio") {
-    return (
-      <svg
-        viewBox="0 0 20 20"
-        fill="none"
-        className="size-4 shrink-0"
-        aria-hidden="true"
-      >
-        <rect
-          x="7"
-          y="2.5"
-          width="6"
-          height="9.5"
-          rx="3"
-          stroke="currentColor"
-          strokeWidth="1.6"
-        />
-        <path
-          d="M4.5 9.8C4.5 12.8 7 15 10 15C13 15 15.5 12.8 15.5 9.8M10 15V17.8"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
+    return <Mic className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />;
   }
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      fill="none"
-      className="size-4 shrink-0"
-      aria-hidden="true"
-    >
-      <rect
-        x="2.5"
-        y="4"
-        width="15"
-        height="12"
-        rx="2.5"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
-      <circle cx="7" cy="8.5" r="1.4" fill="currentColor" />
-      <path
-        d="M4.5 14L8.5 10.5L11.5 13L13.5 11.2L16 14"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+  return <ImageIcon className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />;
 }
 
 export function UserMessage({
@@ -104,7 +34,9 @@ export function UserMessage({
     >
       <div
         className={`relative max-w-[88%] border border-[var(--bubble-out-border)] bg-[var(--bubble-out)] px-3.5 py-2.5 text-[14.5px] leading-[1.45] text-[var(--ink-primary)] shadow-[0_1px_2.5px_rgba(20,25,22,0.1)] ${
-          isFirstInGroup ? "rounded-2xl rounded-tr-[5px]" : "rounded-2xl"
+          isFirstInGroup
+            ? "rounded-bubble rounded-tr-bubble-tail"
+            : "rounded-bubble"
         }`}
       >
         {attachments.length > 0 && (
@@ -112,7 +44,7 @@ export function UserMessage({
             {attachments.map((att, idx) => (
               <div key={`${att.name}-${idx}`}>
                 {att.kind === "image" && att.url ? (
-                  <div className="overflow-hidden rounded-xl border border-black/10 bg-black/5">
+                  <div className="overflow-hidden rounded-control border border-black/10 bg-black/5">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={att.url}
@@ -121,7 +53,7 @@ export function UserMessage({
                     />
                   </div>
                 ) : att.kind === "video" && att.url ? (
-                  <div className="overflow-hidden rounded-xl border border-black/10 bg-black">
+                  <div className="overflow-hidden rounded-control border border-black/10 bg-black">
                     <video
                       src={att.url}
                       controls
@@ -133,7 +65,7 @@ export function UserMessage({
                 ) : att.kind === "audio" && att.url ? (
                   <AudioPlayer src={att.url} label={att.name} />
                 ) : (
-                  <div className="flex items-center gap-2 rounded-lg border border-[var(--bubble-out-border)] bg-black/[0.04] px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--ink-primary)]">
+                  <div className="flex items-center gap-2 rounded-control border border-[var(--bubble-out-border)] bg-black/[0.04] px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--ink-primary)]">
                     <AttachmentIcon kind={att.kind} />
                     <span className="truncate">{att.name}</span>
                   </div>
@@ -150,27 +82,11 @@ export function UserMessage({
             <span className="text-[11px] font-medium leading-none tabular-nums text-[var(--ink-muted)]">
               {time}
             </span>
-            <svg
-              viewBox="0 0 18 12"
-              fill="none"
-              className="h-[11px] w-[16px] shrink-0 text-[var(--tick-read)]"
+            <CheckCheck
+              className="size-3.5 shrink-0 text-[var(--tick-read)]"
+              strokeWidth={1.9}
               aria-hidden="true"
-            >
-              <path
-                d="M1.5 6.4L4.7 9.6L11.2 2.4"
-                stroke="currentColor"
-                strokeWidth="1.65"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M6.4 6.4L9.6 9.6L16.1 2.4"
-                stroke="currentColor"
-                strokeWidth="1.65"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            />
           </div>
         )}
       </div>

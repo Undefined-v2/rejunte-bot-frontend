@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft, Heart } from "lucide-react";
 import React from "react";
 import type { FavoriteRecipe, Recipe } from "../types";
 import { RecipeCard } from "./RecipeCard";
@@ -23,22 +24,9 @@ export function FavoritesView({
             type="button"
             onClick={onBackToChats}
             aria-label="Volver a chats"
-            className="flex size-9 shrink-0 items-center justify-center rounded-full text-[var(--accent-bot)] transition-colors hover:bg-black/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+            className="flex size-9 shrink-0 items-center justify-center rounded-pill text-[var(--accent-bot)] transition-colors hover:bg-black/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
           >
-            <svg
-              viewBox="0 0 20 20"
-              fill="none"
-              className="size-5"
-              aria-hidden="true"
-            >
-              <path
-                d="M12.5 4.5L7 10L12.5 15.5"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <ChevronLeft className="size-5" strokeWidth={2} aria-hidden="true" />
           </button>
 
           <div>
@@ -59,20 +47,8 @@ export function FavoritesView({
       <div className="chat-scroller flex-1 overflow-y-auto px-3.5 py-3">
         {favorites.length === 0 ? (
           <div className="mx-auto flex max-w-[280px] flex-col items-center py-12 text-center">
-            <div className="flex size-12 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface-chrome)] text-[var(--ink-muted)]">
-              <svg
-                viewBox="0 0 20 20"
-                fill="none"
-                className="size-6"
-                aria-hidden="true"
-              >
-                <path
-                  d="M10 16.5C10 16.5 3.5 12.4 3.5 7.6C3.5 5.3 5.2 3.5 7.3 3.5C8.6 3.5 9.5 4.2 10 5.1C10.5 4.2 11.4 3.5 12.7 3.5C14.8 3.5 16.5 5.3 16.5 7.6C16.5 12.4 10 16.5 10 16.5Z"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinejoin="round"
-                />
-              </svg>
+            <div className="flex size-12 items-center justify-center rounded-pill border border-[var(--border-hairline)] bg-[var(--surface-chrome)] text-[var(--ink-muted)]">
+              <Heart className="size-5" strokeWidth={1.75} aria-hidden="true" />
             </div>
             <p className="mt-3.5 font-serif text-[19px] font-medium text-[var(--ink-primary)]">
               Sin favoritas todavía

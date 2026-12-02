@@ -67,6 +67,16 @@
   --font-serif: var(--font-newsreader), Georgia, serif;
 }
 
+@theme {
+  /* Semantic corner-radius scale */
+  --radius-bubble: 1rem;
+  --radius-bubble-tail: 0.375rem;
+  --radius-card: 0.875rem;
+  --radius-control: 0.75rem;
+  --radius-input: 1.25rem;
+  --radius-pill: 9999px;
+}
+
 /* Accessible custom scrollbar for the chat message feed */
 .chat-scroller {
   --scrollbar-thumb: #6b675f;
@@ -111,6 +121,24 @@ dialog::backdrop {
   overscroll-behavior: contain;
   background-color: rgba(20, 25, 22, 0.45);
   backdrop-filter: blur(2px);
+}
+
+/* Harmonized typing caret */
+input,
+textarea {
+  caret-color: var(--accent-bot);
+}
+
+/* Crisp press feedback for action buttons (never on list rows) */
+.btn-press {
+  transition: color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.btn-press:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 /* Auto-sizing chat composer textarea (up to ~6 lines) */
@@ -183,5 +211,9 @@ dialog::backdrop {
   .typing-dot,
   .animate-record-blink {
     animation: none;
+  }
+
+  .btn-press:active:not(:disabled) {
+    transform: none;
   }
 }

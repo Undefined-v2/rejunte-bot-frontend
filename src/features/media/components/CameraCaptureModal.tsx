@@ -1,5 +1,6 @@
 "use client";
 
+import { CameraOff, RefreshCw, Send, X } from "lucide-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
 interface CameraCaptureModalProps {
@@ -190,21 +191,9 @@ export function CameraCaptureModal({
             onClose();
           }}
           aria-label="Cerrar cámara"
-          className="flex size-9 items-center justify-center rounded-full bg-black/45 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="flex size-9 items-center justify-center rounded-pill bg-black/45 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
-          <svg
-            viewBox="0 0 20 20"
-            fill="none"
-            className="size-5"
-            aria-hidden="true"
-          >
-            <path
-              d="M5 5L15 15M15 5L5 15"
-              stroke="currentColor"
-              strokeWidth="1.9"
-              strokeLinecap="round"
-            />
-          </svg>
+          <X className="size-5" strokeWidth={1.75} aria-hidden="true" />
         </button>
 
         <span className="text-[13.5px] font-semibold tracking-tight text-white/95">
@@ -220,28 +209,9 @@ export function CameraCaptureModal({
               )
             }
             aria-label="Cambiar cámara"
-            className="flex size-9 items-center justify-center rounded-full bg-black/45 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="flex size-9 items-center justify-center rounded-pill bg-black/45 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            <svg
-              viewBox="0 0 20 20"
-              fill="none"
-              className="size-5"
-              aria-hidden="true"
-            >
-              <path
-                d="M15.5 8.5A5.8 5.8 0 0 0 5.3 6.2M4.5 11.5A5.8 5.8 0 0 0 14.7 13.8"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-              />
-              <path
-                d="M15.8 5.5V8.7H12.6M4.2 14.5V11.3H7.4"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <RefreshCw className="size-4" strokeWidth={1.75} aria-hidden="true" />
           </button>
         ) : (
           <div className="size-9" aria-hidden="true" />
@@ -259,25 +229,8 @@ export function CameraCaptureModal({
           />
         ) : status === "error" ? (
           <div className="flex max-w-[290px] flex-col items-center px-5 text-center">
-            <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-white/10 text-white/90">
-              <svg
-                viewBox="0 0 20 20"
-                fill="none"
-                className="size-6"
-                aria-hidden="true"
-              >
-                <path
-                  d="M3 6.8C3 5.7 3.9 4.8 5 4.8H6.6L7.7 3.4H12.3L13.4 4.8H15C16.1 4.8 17 5.7 17 6.8V14.5C17 15.6 16.1 16.5 15 16.5H5C3.9 16.5 3 15.6 3 14.5V6.8Z"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                />
-                <path
-                  d="M3.5 3.5L16.5 16.5"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                />
-              </svg>
+            <div className="mb-3 flex size-12 items-center justify-center rounded-pill bg-white/10 text-white/90">
+              <CameraOff className="size-6" strokeWidth={1.75} aria-hidden="true" />
             </div>
             <p className="text-[14px] leading-relaxed text-white/90">
               {errorMessage}
@@ -349,22 +302,10 @@ export function CameraCaptureModal({
             </button>
             <button
               type="submit"
-              className="flex items-center gap-2 rounded-full bg-[var(--accent-bot)] px-5 py-2 text-[13.5px] font-semibold text-white transition-colors hover:bg-[var(--accent-bot-hover)]"
+              className="flex items-center gap-2 rounded-pill bg-[var(--accent-bot)] px-5 py-2 text-[13.5px] font-semibold text-white transition-colors hover:bg-[var(--accent-bot-hover)]"
             >
               Enviar foto
-              <svg
-                viewBox="0 0 20 20"
-                fill="none"
-                className="size-4"
-                aria-hidden="true"
-              >
-                <path
-                  d="M3.5 9.8L16.2 4.2L12.7 16.5L9.4 11.4L3.5 9.8Z"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <Send className="size-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
         </form>

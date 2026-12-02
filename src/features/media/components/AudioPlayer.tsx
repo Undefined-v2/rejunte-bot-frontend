@@ -1,5 +1,6 @@
 "use client";
 
+import { Pause, Play } from "lucide-react";
 import React, { useEffect, useId, useRef, useState } from "react";
 
 interface AudioPlayerProps {
@@ -116,29 +117,22 @@ export function AudioPlayer({
         type="button"
         onClick={togglePlayback}
         aria-label={isPlaying ? `Pausar ${label}` : `Reproducir ${label}`}
-        className={`flex shrink-0 items-center justify-center rounded-full bg-[var(--accent-bot)] text-white shadow-sm transition-colors hover:bg-[var(--accent-bot-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)] ${
+        className={`flex shrink-0 items-center justify-center rounded-pill bg-[var(--accent-bot)] text-white shadow-sm transition-colors hover:bg-[var(--accent-bot-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)] ${
           compact ? "size-8" : "size-9"
         }`}
       >
         {isPlaying ? (
-          <svg
-            viewBox="0 0 16 16"
-            fill="currentColor"
-            className="size-3.5"
+          <Pause
+            className="size-3.5 fill-current"
+            strokeWidth={1.75}
             aria-hidden="true"
-          >
-            <rect x="3" y="2.5" width="3.5" height="11" rx="1" />
-            <rect x="9.5" y="2.5" width="3.5" height="11" rx="1" />
-          </svg>
+          />
         ) : (
-          <svg
-            viewBox="0 0 16 16"
-            fill="currentColor"
-            className="size-3.5 translate-x-[1px]"
+          <Play
+            className="size-3.5 translate-x-[1px] fill-current"
+            strokeWidth={1.75}
             aria-hidden="true"
-          >
-            <path d="M3.5 2.4L13.2 8L3.5 13.6V2.4Z" />
-          </svg>
+          />
         )}
       </button>
 
@@ -194,7 +188,7 @@ export function AudioPlayer({
             type="button"
             onClick={cycleSpeed}
             aria-label={`Velocidad de reproducción ${playbackRate}x`}
-            className="rounded-full border border-[var(--border-hairline)] bg-[var(--surface-chrome)]/80 px-1.5 py-[1px] text-[10.5px] font-bold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-bot)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent-bot)]"
+            className="rounded-pill border border-[var(--border-hairline)] bg-[var(--surface-chrome)]/80 px-1.5 py-[1px] text-[10.5px] font-bold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-bot)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent-bot)]"
           >
             {playbackRate}x
           </button>

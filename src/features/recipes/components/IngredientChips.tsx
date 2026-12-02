@@ -20,7 +20,7 @@ export function IngredientChips({ ingredients }: IngredientChipsProps) {
         {ingredients.map((item, index) => (
           <span
             key={`${listId}-${index}-${item}`}
-            className="rounded-full border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--ink-primary)]"
+            className="rounded-pill border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--ink-primary)]"
           >
             {item}
           </span>

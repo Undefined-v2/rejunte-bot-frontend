@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertCircle, X } from "lucide-react";
 import React from "react";
 import { AudioPlayer } from "@/features/media";
 import type { AttachmentKind } from "../../types";
@@ -44,7 +45,7 @@ export function AttachmentList({
           {items.map((item) => (
             <li
               key={item.id}
-              className={`flex items-center justify-between gap-2.5 rounded-xl border px-2.5 py-2 ${
+              className={`flex items-center justify-between gap-2.5 rounded-card border px-2.5 py-2 ${
                 item.error
                   ? "border-[var(--accent-warm-border)] bg-[var(--accent-warm-bg)]"
                   : "border-[var(--border-hairline)] bg-[var(--surface-chrome)]"
@@ -56,7 +57,7 @@ export function AttachmentList({
                   <img
                     src={item.previewUrl}
                     alt={item.file.name}
-                    className="size-10 shrink-0 rounded-lg border border-black/15 object-cover"
+                    className="size-10 shrink-0 rounded-control border border-black/15 object-cover"
                   />
                 ) : item.kind === "video" && item.previewUrl ? (
                   <video
@@ -64,7 +65,7 @@ export function AttachmentList({
                     muted
                     playsInline
                     preload="metadata"
-                    className="size-10 shrink-0 rounded-lg bg-black object-cover"
+                    className="size-10 shrink-0 rounded-control bg-black object-cover"
                   />
                 ) : item.kind === "audio" && item.previewUrl ? (
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -78,8 +79,12 @@ export function AttachmentList({
                     />
                   </div>
                 ) : (
-                  <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-subtle)] text-[11px] font-bold text-[var(--ink-secondary)]">
-                    !
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-control bg-[var(--surface-subtle)] text-[var(--accent-warm)]">
+                    <AlertCircle
+                      className="size-4"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
                   </div>
                 )}
 
@@ -105,9 +110,9 @@ export function AttachmentList({
                 type="button"
                 onClick={() => onRemove(item.id)}
                 aria-label={`Quitar ${item.file.name}`}
-                className="flex size-7 shrink-0 items-center justify-center rounded-full text-[var(--ink-secondary)] transition-colors hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+                className="btn-press flex size-9 shrink-0 items-center justify-center rounded-pill text-[var(--ink-secondary)] hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
               >
-                ✕
+                <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </li>
           ))}

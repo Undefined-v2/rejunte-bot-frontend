@@ -67,7 +67,7 @@ export function MessageList({
         ) : (
           <div className="flex flex-col">
             <div className="mb-3 flex justify-center">
-              <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--surface-chrome)] px-3.5 py-0.5 text-[12px] font-semibold text-[var(--ink-secondary)] shadow-[0_1px_2px_rgba(20,25,22,0.08)]">
+              <span className="rounded-pill border border-[var(--border-hairline)] bg-[var(--surface-chrome)] px-3.5 py-0.5 text-[12px] font-semibold text-[var(--ink-secondary)] shadow-[0_1px_2px_rgba(20,25,22,0.08)]">
                 Hoy
               </span>
             </div>

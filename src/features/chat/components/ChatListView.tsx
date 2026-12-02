@@ -1,5 +1,6 @@
 "use client";
 
+import { Heart, Plus, Trash2 } from "lucide-react";
 import React, { useState } from "react";
 import { ConfirmDialog } from "@/shared";
 import type { ConversationRuntime } from "../hooks/useChat";
@@ -94,23 +95,16 @@ export function ChatListView({
             type="button"
             onClick={onOpenFavorites}
             aria-label="Ver recetas favoritas"
-            className="flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-2 text-[12.5px] font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-warm)] hover:text-[var(--accent-warm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+            className="flex items-center gap-1.5 rounded-pill border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-2 text-[12.5px] font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-warm)] hover:text-[var(--accent-warm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
           >
-            <svg
-              viewBox="0 0 20 20"
-              fill={favoritesCount > 0 ? "currentColor" : "none"}
+            <Heart
               className={`size-3.5 ${
                 favoritesCount > 0 ? "text-[var(--accent-warm)]" : ""
               }`}
+              strokeWidth={1.75}
+              fill={favoritesCount > 0 ? "currentColor" : "none"}
               aria-hidden="true"
-            >
-              <path
-                d="M10 16.5C10 16.5 3.5 12.4 3.5 7.6C3.5 5.3 5.2 3.5 7.3 3.5C8.6 3.5 9.5 4.2 10 5.1C10.5 4.2 11.4 3.5 12.7 3.5C14.8 3.5 16.5 5.3 16.5 7.6C16.5 12.4 10 16.5 10 16.5Z"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinejoin="round"
-              />
-            </svg>
+            />
             Favoritas
             {favoritesCount > 0 && (
               <span className="tabular-nums text-[11.5px]">
@@ -123,21 +117,9 @@ export function ChatListView({
             type="button"
             onClick={onCreateConversation}
             aria-label="Crear nuevo chat"
-            className="flex items-center gap-1.5 rounded-full bg-[var(--accent-bot)] px-3.5 py-2 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-[var(--accent-bot-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+            className="flex items-center gap-1.5 rounded-pill bg-[var(--accent-bot)] px-3.5 py-2 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-[var(--accent-bot-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
           >
-            <svg
-              viewBox="0 0 16 16"
-              fill="none"
-              className="size-3.5"
-              aria-hidden="true"
-            >
-              <path
-                d="M8 3V13M3 8H13"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
+            <Plus className="size-3.5" strokeWidth={2} aria-hidden="true" />
             Nuevo chat
           </button>
         </div>
@@ -190,7 +172,7 @@ export function ChatListView({
 
                     {recipesCount > 0 && (
                       <div className="mt-1.5">
-                        <span className="inline-block rounded-full bg-[var(--bubble-out)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ink-primary)]">
+                        <span className="inline-block rounded-pill bg-[var(--bubble-out)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ink-primary)]">
                           {recipesCount === 1
                             ? "1 receta"
                             : `${recipesCount} recetas`}
@@ -206,22 +188,13 @@ export function ChatListView({
                     type="button"
                     onClick={() => setConversationToDelete(conversation)}
                     aria-label={`Eliminar chat ${conversation.title}`}
-                    className="mr-2.5 flex size-8 shrink-0 items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--accent-warm-bg)] hover:text-[var(--accent-warm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-warm)]"
+                    className="mr-2.5 flex size-8 shrink-0 items-center justify-center rounded-pill text-[var(--ink-muted)] transition-colors hover:bg-[var(--accent-warm-bg)] hover:text-[var(--accent-warm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-warm)]"
                   >
-                    <svg
-                      viewBox="0 0 20 20"
-                      fill="none"
+                    <Trash2
                       className="size-4"
+                      strokeWidth={1.75}
                       aria-hidden="true"
-                    >
-                      <path
-                        d="M4.5 6H15.5M8 6V4.5C8 3.9 8.4 3.5 9 3.5H11C11.6 3.5 12 3.9 12 4.5V6M6 6L6.7 15.6C6.8 16.4 7.4 17 8.2 17H11.8C12.6 17 13.2 16.4 13.3 15.6L14 6"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
+                    />
                   </button>
                 )}
               </li>
