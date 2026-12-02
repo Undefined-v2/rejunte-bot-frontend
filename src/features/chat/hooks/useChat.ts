@@ -25,12 +25,30 @@ export interface DraftPayload {
   files: File[];
 }
 
+export interface SessionRuntime {
+  status: "idle" | "sending" | "error";
+  progress: ChatProgress | null;
+  error: ChatError | null;
+  pendingMessageId: string | null;
+}
+
 export interface UseChatOptions {
   apiClient?: ChatApiClient;
   onRestoreDraft?: (draft: DraftPayload) => void;
 }
 
 const DEFAULT_SESSION_TITLE = "Nuevo chat";
+
+const IDLE_RUNTIME: SessionRuntime = {
+  status: "idle",
+  progress: null,
+  error: null,
+  pendingMessageId: null,
+};
+
+interface InternalChatState extends ChatState {
+  runtimeBySession: Record<string, SessionRuntime>;
+}
 
 function createEmptySession(id?: string, updatedAt?: number): ChatSession {
   return {
@@ -55,7 +73,10 @@ function getActiveSession(
   );
 }
 
-function deriveUserTitle(text: string, attachments: AttachmentPreview[]): string {
+function deriveUserTitle(
+  text: string,
+  attachments: AttachmentPreview[]
+): string {
   const trimmed = text.trim();
   if (trimmed) {
     return trimmed.length > 44 ? `${trimmed.slice(0, 44)}…` : trimmed;
@@ -69,29 +90,30 @@ function deriveUserTitle(text: string, attachments: AttachmentPreview[]): string
   return DEFAULT_SESSION_TITLE;
 }
 
+function sortSessionsByRecent(sessions: ChatSession[]): ChatSession[] {
+  return [...sessions].sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
 function withSyncedActive(
   sessions: ChatSession[],
   activeSessionId: string,
-  status: ChatState["status"],
-  progress: ChatProgress | null,
-  error: ChatError | null
-): ChatState {
+  runtimeBySession: Record<string, SessionRuntime>
+): InternalChatState {
   const safeSessions =
     sessions.length > 0 ? sessions : [createEmptySession("session-initial", 0)];
   const active = getActiveSession(safeSessions, activeSessionId);
+  const activeRuntime = runtimeBySession[active.id] ?? IDLE_RUNTIME;
+
   return {
     sessions: safeSessions,
     activeSessionId: active.id,
     conversationId: active.conversationId,
     messages: active.messages,
-    status,
-    progress,
-    error,
+    status: activeRuntime.status,
+    progress: activeRuntime.progress,
+    error: activeRuntime.error,
+    runtimeBySession,
   };
-}
-
-function sortSessionsByRecent(sessions: ChatSession[]): ChatSession[] {
-  return [...sessions].sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
 type ChatAction =
@@ -104,7 +126,7 @@ type ChatAction =
   | { type: "SELECT_SESSION"; sessionId: string }
   | { type: "DELETE_SESSION"; sessionId: string }
   | { type: "SEND_START"; sessionId: string; userMessage: ChatMessage }
-  | { type: "SEND_PROGRESS"; progress: ChatProgress }
+  | { type: "SEND_PROGRESS"; sessionId: string; progress: ChatProgress }
   | {
       type: "SEND_SUCCESS";
       sessionId: string;
@@ -118,10 +140,10 @@ type ChatAction =
       error: ChatError;
     }
   | { type: "SEND_CANCEL"; sessionId: string; removeMessageId: string }
-  | { type: "DISMISS_ERROR" }
+  | { type: "DISMISS_ERROR"; sessionId: string }
   | { type: "RESET_ACTIVE" };
 
-function createInitialState(): ChatState {
+function createInitialState(): InternalChatState {
   const initial = createEmptySession("session-initial", 0);
   return {
     sessions: [initial],
@@ -131,38 +153,41 @@ function createInitialState(): ChatState {
     status: "idle",
     progress: null,
     error: null,
+    runtimeBySession: {},
   };
 }
 
-function chatReducer(state: ChatState, action: ChatAction): ChatState {
+function chatReducer(
+  state: InternalChatState,
+  action: ChatAction
+): InternalChatState {
   switch (action.type) {
     case "HYDRATE": {
       if (action.sessions.length === 0) return state;
       const sorted = sortSessionsByRecent(action.sessions);
       const targetId = action.activeSessionId ?? sorted[0].id;
-      return withSyncedActive(sorted, targetId, "idle", null, null);
+      return withSyncedActive(sorted, targetId, state.runtimeBySession);
     }
 
     case "CREATE_SESSION": {
       const existingEmpty = state.sessions.find(
-        (s) => s.messages.length === 0 && s.conversationId === null
+        (s) =>
+          s.messages.length === 0 &&
+          s.conversationId === null &&
+          (state.runtimeBySession[s.id]?.status ?? "idle") === "idle"
       );
       if (existingEmpty) {
         return withSyncedActive(
           state.sessions,
           existingEmpty.id,
-          "idle",
-          null,
-          null
+          state.runtimeBySession
         );
       }
       const nextSessions = [action.session, ...state.sessions];
       return withSyncedActive(
         nextSessions,
         action.session.id,
-        "idle",
-        null,
-        null
+        state.runtimeBySession
       );
     }
 
@@ -170,23 +195,24 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
       return withSyncedActive(
         state.sessions,
         action.sessionId,
-        "idle",
-        null,
-        null
+        state.runtimeBySession
       );
     }
 
     case "DELETE_SESSION": {
       const remaining = state.sessions.filter((s) => s.id !== action.sessionId);
+      const nextRuntime = { ...state.runtimeBySession };
+      delete nextRuntime[action.sessionId];
+
       if (remaining.length === 0) {
         const fresh = createEmptySession();
-        return withSyncedActive([fresh], fresh.id, "idle", null, null);
+        return withSyncedActive([fresh], fresh.id, nextRuntime);
       }
       const nextActiveId =
         state.activeSessionId === action.sessionId
           ? remaining[0].id
           : state.activeSessionId;
-      return withSyncedActive(remaining, nextActiveId, "idle", null, null);
+      return withSyncedActive(remaining, nextActiveId, nextRuntime);
     }
 
     case "SEND_START": {
@@ -208,21 +234,37 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
           updatedAt: now,
         };
       });
+      const nextRuntime: Record<string, SessionRuntime> = {
+        ...state.runtimeBySession,
+        [action.sessionId]: {
+          status: "sending",
+          progress: null,
+          error: null,
+          pendingMessageId: action.userMessage.id,
+        },
+      };
       return withSyncedActive(
         sortSessionsByRecent(updated),
         state.activeSessionId,
-        "sending",
-        null,
-        null
+        nextRuntime
       );
     }
 
     case "SEND_PROGRESS": {
-      if (state.status !== "sending") return state;
-      return {
-        ...state,
-        progress: action.progress,
+      const currentRuntime = state.runtimeBySession[action.sessionId];
+      if (!currentRuntime || currentRuntime.status !== "sending") return state;
+      const nextRuntime: Record<string, SessionRuntime> = {
+        ...state.runtimeBySession,
+        [action.sessionId]: {
+          ...currentRuntime,
+          progress: action.progress,
+        },
       };
+      return withSyncedActive(
+        state.sessions,
+        state.activeSessionId,
+        nextRuntime
+      );
     }
 
     case "SEND_SUCCESS": {
@@ -246,12 +288,14 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
           updatedAt: now,
         };
       });
+      const nextRuntime: Record<string, SessionRuntime> = {
+        ...state.runtimeBySession,
+        [action.sessionId]: IDLE_RUNTIME,
+      };
       return withSyncedActive(
         sortSessionsByRecent(updated),
         state.activeSessionId,
-        "idle",
-        null,
-        null
+        nextRuntime
       );
     }
 
@@ -267,13 +311,16 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
           messages: nextMessages,
         };
       });
-      return withSyncedActive(
-        updated,
-        state.activeSessionId,
-        "error",
-        null,
-        action.error
-      );
+      const nextRuntime: Record<string, SessionRuntime> = {
+        ...state.runtimeBySession,
+        [action.sessionId]: {
+          status: "error",
+          progress: null,
+          error: action.error,
+          pendingMessageId: null,
+        },
+      };
+      return withSyncedActive(updated, state.activeSessionId, nextRuntime);
     }
 
     case "SEND_CANCEL": {
@@ -288,21 +335,31 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
           messages: nextMessages,
         };
       });
-      return withSyncedActive(
-        updated,
-        state.activeSessionId,
-        "idle",
-        null,
-        null
-      );
+      const nextRuntime: Record<string, SessionRuntime> = {
+        ...state.runtimeBySession,
+        [action.sessionId]: IDLE_RUNTIME,
+      };
+      return withSyncedActive(updated, state.activeSessionId, nextRuntime);
     }
 
-    case "DISMISS_ERROR":
-      return {
-        ...state,
-        status: state.status === "error" ? "idle" : state.status,
-        error: null,
+    case "DISMISS_ERROR": {
+      const currentRuntime =
+        state.runtimeBySession[action.sessionId] ?? IDLE_RUNTIME;
+      const nextRuntime: Record<string, SessionRuntime> = {
+        ...state.runtimeBySession,
+        [action.sessionId]: {
+          ...currentRuntime,
+          status:
+            currentRuntime.status === "error" ? "idle" : currentRuntime.status,
+          error: null,
+        },
       };
+      return withSyncedActive(
+        state.sessions,
+        state.activeSessionId,
+        nextRuntime
+      );
+    }
 
     case "RESET_ACTIVE": {
       const updated = state.sessions.map((s) => {
@@ -315,13 +372,11 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
           updatedAt: Date.now(),
         };
       });
-      return withSyncedActive(
-        updated,
-        state.activeSessionId,
-        "idle",
-        null,
-        null
-      );
+      const nextRuntime: Record<string, SessionRuntime> = {
+        ...state.runtimeBySession,
+        [state.activeSessionId]: IDLE_RUNTIME,
+      };
+      return withSyncedActive(updated, state.activeSessionId, nextRuntime);
     }
 
     default:
@@ -362,10 +417,10 @@ export function useChat(options: UseChatOptions = {}) {
 
   const stateRef = useRef(state);
   const onRestoreDraftRef = useRef(options.onRestoreDraft);
-  const sendMessageRef = useRef<
-    ((payload: DraftPayload) => Promise<boolean>) | null
+  const sendToSessionRef = useRef<
+    ((sessionId: string, payload: DraftPayload) => Promise<boolean>) | null
   >(null);
-  const abortControllerRef = useRef<AbortController | null>(null);
+  const abortControllersRef = useRef<Map<string, AbortController>>(new Map());
   const createdUrlsRef = useRef<string[]>([]);
   const hydratedRef = useRef(false);
 
@@ -390,42 +445,63 @@ export function useChat(options: UseChatOptions = {}) {
     hydratedRef.current = true;
   }, []);
 
-  // Persist sessions to localStorage cache
+  // Persist settled messages to localStorage cache (stripping any in-flight optimistic message)
   useEffect(() => {
     if (!hydratedRef.current) return;
-    if (state.status === "sending") return;
-    const hasAnyContent = state.sessions.some(
+
+    const persistableSessions = state.sessions.map((session) => {
+      const pendingId = state.runtimeBySession[session.id]?.pendingMessageId;
+      if (!pendingId) return session;
+      return {
+        ...session,
+        messages: session.messages.filter((m) => m.id !== pendingId),
+      };
+    });
+
+    const hasAnyContent = persistableSessions.some(
       (s) => s.messages.length > 0 || s.conversationId !== null
     );
     if (!hasAnyContent) {
       clearSessionsStorage();
     } else {
       saveSessionsStorage({
-        sessions: state.sessions,
+        sessions: persistableSessions,
         activeSessionId: state.activeSessionId,
       });
     }
-  }, [state.sessions, state.activeSessionId, state.status]);
+  }, [state.sessions, state.activeSessionId, state.runtimeBySession]);
 
-  // Cleanup object URLs and abort in-flight request on unmount
+  // Cleanup object URLs and abort in-flight requests on unmount
   useEffect(() => {
     const urls = createdUrlsRef.current;
+    const controllers = abortControllersRef.current;
     return () => {
-      abortControllerRef.current?.abort();
+      for (const ctrl of controllers.values()) {
+        ctrl.abort();
+      }
+      controllers.clear();
       for (const url of urls) {
         URL.revokeObjectURL(url);
       }
     };
   }, []);
 
-  const sendMessage = useCallback(
-    async ({ text, files = [] }: DraftPayload): Promise<boolean> => {
+  const sendMessageToSession = useCallback(
+    async (
+      targetSessionId: string,
+      { text, files = [] }: DraftPayload
+    ): Promise<boolean> => {
       const trimmed = text.trim();
       if (!trimmed && files.length === 0) return false;
-      if (stateRef.current.status === "sending") return false;
 
-      const targetSessionId = stateRef.current.activeSessionId;
-      const targetConversationId = stateRef.current.conversationId;
+      const currentRuntime =
+        stateRef.current.runtimeBySession[targetSessionId] ?? IDLE_RUNTIME;
+      if (currentRuntime.status === "sending") return false;
+
+      const targetSession = stateRef.current.sessions.find(
+        (s) => s.id === targetSessionId
+      );
+      const targetConversationId = targetSession?.conversationId ?? null;
 
       const userMessageId = `user-${Date.now()}-${Math.random()
         .toString(16)
@@ -444,7 +520,7 @@ export function useChat(options: UseChatOptions = {}) {
       };
 
       const controller = new AbortController();
-      abortControllerRef.current = controller;
+      abortControllersRef.current.set(targetSessionId, controller);
 
       dispatch({
         type: "SEND_START",
@@ -460,12 +536,16 @@ export function useChat(options: UseChatOptions = {}) {
             files,
           },
           (progress) => {
-            dispatch({ type: "SEND_PROGRESS", progress });
+            dispatch({
+              type: "SEND_PROGRESS",
+              sessionId: targetSessionId,
+              progress,
+            });
           },
           controller.signal
         );
 
-        abortControllerRef.current = null;
+        abortControllersRef.current.delete(targetSessionId);
 
         const assistantMessage: ChatMessage = {
           id: `assistant-${Date.now()}-${Math.random().toString(16).slice(2, 7)}`,
@@ -482,11 +562,14 @@ export function useChat(options: UseChatOptions = {}) {
         });
         return true;
       } catch (err) {
-        abortControllerRef.current = null;
+        abortControllersRef.current.delete(targetSessionId);
 
         for (const att of attachments) {
           if (att.url) URL.revokeObjectURL(att.url);
         }
+
+        const isStillActive =
+          stateRef.current.activeSessionId === targetSessionId;
 
         if (err instanceof DOMException && err.name === "AbortError") {
           dispatch({
@@ -494,7 +577,9 @@ export function useChat(options: UseChatOptions = {}) {
             sessionId: targetSessionId,
             removeMessageId: userMessageId,
           });
-          onRestoreDraftRef.current?.({ text, files });
+          if (isStillActive) {
+            onRestoreDraftRef.current?.({ text, files });
+          }
           return false;
         }
 
@@ -502,7 +587,9 @@ export function useChat(options: UseChatOptions = {}) {
           err instanceof ApiError ? err.detail : NETWORK_ERROR_MESSAGE;
         const retryable = err instanceof ApiError ? err.retryable : true;
 
-        onRestoreDraftRef.current?.({ text, files });
+        if (isStillActive) {
+          onRestoreDraftRef.current?.({ text, files });
+        }
 
         dispatch({
           type: "SEND_ERROR",
@@ -512,7 +599,7 @@ export function useChat(options: UseChatOptions = {}) {
             message: errorMessage,
             retryable,
             retry: () => {
-              void sendMessageRef.current?.({ text, files });
+              void sendToSessionRef.current?.(targetSessionId, { text, files });
             },
           },
         });
@@ -523,32 +610,43 @@ export function useChat(options: UseChatOptions = {}) {
   );
 
   useEffect(() => {
-    sendMessageRef.current = sendMessage;
-  }, [sendMessage]);
+    sendToSessionRef.current = sendMessageToSession;
+  }, [sendMessageToSession]);
+
+  const sendMessage = useCallback(
+    async (payload: DraftPayload): Promise<boolean> => {
+      return sendMessageToSession(stateRef.current.activeSessionId, payload);
+    },
+    [sendMessageToSession]
+  );
 
   const cancelRequest = useCallback(() => {
-    abortControllerRef.current?.abort();
+    const activeId = stateRef.current.activeSessionId;
+    abortControllersRef.current.get(activeId)?.abort();
   }, []);
 
   const dismissError = useCallback(() => {
-    dispatch({ type: "DISMISS_ERROR" });
+    dispatch({
+      type: "DISMISS_ERROR",
+      sessionId: stateRef.current.activeSessionId,
+    });
   }, []);
 
   const createSession = useCallback(() => {
-    abortControllerRef.current?.abort();
+    // Does NOT abort in-flight requests in other chats
     dispatch({ type: "CREATE_SESSION", session: createEmptySession() });
   }, []);
 
   const selectSession = useCallback((sessionId: string) => {
-    if (stateRef.current.status === "sending") return;
+    // Always allowed, even while another chat is resolving in the background
     dispatch({ type: "SELECT_SESSION", sessionId });
   }, []);
 
   const deleteSession = useCallback(
     async (sessionId: string) => {
-      if (stateRef.current.activeSessionId === sessionId) {
-        abortControllerRef.current?.abort();
-      }
+      abortControllersRef.current.get(sessionId)?.abort();
+      abortControllersRef.current.delete(sessionId);
+
       const target = stateRef.current.sessions.find((s) => s.id === sessionId);
       if (target?.conversationId) {
         await api.resetConversation(target.conversationId);
@@ -559,7 +657,10 @@ export function useChat(options: UseChatOptions = {}) {
   );
 
   const resetConversation = useCallback(async () => {
-    abortControllerRef.current?.abort();
+    const activeId = stateRef.current.activeSessionId;
+    abortControllersRef.current.get(activeId)?.abort();
+    abortControllersRef.current.delete(activeId);
+
     const currentId = stateRef.current.conversationId;
     if (currentId) {
       await api.resetConversation(currentId);
@@ -570,8 +671,15 @@ export function useChat(options: UseChatOptions = {}) {
   const activeSession = getActiveSession(state.sessions, state.activeSessionId);
 
   return {
-    ...state,
+    sessions: state.sessions,
+    activeSessionId: state.activeSessionId,
     activeSession,
+    conversationId: state.conversationId,
+    messages: state.messages,
+    status: state.status,
+    progress: state.progress,
+    error: state.error,
+    runtimeBySession: state.runtimeBySession,
     sendMessage,
     cancelRequest,
     dismissError,

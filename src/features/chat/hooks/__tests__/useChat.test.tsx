@@ -232,4 +232,71 @@ describe("useChat", () => {
     expect(result.current.sessions).toHaveLength(1);
     expect(result.current.activeSessionId).toBe(secondSessionId);
   });
+
+  it("sigue resolviendo la petición en segundo plano al cambiar de chat y guarda la respuesta en el chat original", async () => {
+    let resolveFirst: ((res: ChatResponse) => void) | null = null;
+    const captured: { signal: AbortSignal | null } = { signal: null };
+
+    const apiClient: ChatApiClient = {
+      sendMessageStream: vi.fn((_input, _onProgress, signal) => {
+        captured.signal = signal;
+        return new Promise<ChatResponse>((resolve) => {
+          resolveFirst = resolve;
+        });
+      }),
+      resetConversation: vi.fn().mockResolvedValue(undefined),
+    };
+
+    const { result } = renderHook(() => useChat({ apiClient }));
+    const chatAId = result.current.activeSessionId;
+
+    // Enviar mensaje en Chat A (queda pendiente)
+    let sendAPromise: Promise<boolean>;
+    act(() => {
+      sendAPromise = result.current.sendMessage({
+        text: "Tengo fideos y tomate",
+        files: [],
+      });
+    });
+
+    expect(result.current.status).toBe("sending");
+
+    // Crear y cambiar a Chat B mientras Chat A sigue en curso
+    act(() => {
+      result.current.createSession();
+    });
+
+    const chatBId = result.current.activeSessionId;
+    expect(chatBId).not.toBe(chatAId);
+    expect(result.current.status).toBe("idle");
+    expect(captured.signal?.aborted).toBe(false);
+    expect(result.current.runtimeBySession[chatAId]?.status).toBe("sending");
+
+    // Chat A termina de responder en segundo plano
+    await act(async () => {
+      resolveFirst?.({
+        conversationId: "conv-bg",
+        message: "Fideos con salsa rápida listos",
+        detectedIngredients: ["fideos", "tomate"],
+        recipes: [],
+      });
+      await sendAPromise!;
+    });
+
+    // Seguimos en Chat B sin interrupciones
+    expect(result.current.activeSessionId).toBe(chatBId);
+    expect(result.current.messages).toHaveLength(0);
+
+    // Volvemos a Chat A y la respuesta de la IA ya está guardada ahí
+    act(() => {
+      result.current.selectSession(chatAId);
+    });
+    expect(result.current.conversationId).toBe("conv-bg");
+    expect(result.current.status).toBe("idle");
+    expect(result.current.messages).toHaveLength(2);
+    expect(
+      result.current.messages[1].role === "assistant" &&
+        result.current.messages[1].response.message
+    ).toBe("Fideos con salsa rápida listos");
+  });
 });

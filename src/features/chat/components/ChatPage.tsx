@@ -90,6 +90,7 @@ export function ChatPage() {
     status,
     progress,
     error,
+    runtimeBySession,
     sendMessage,
     cancelRequest,
     dismissError,
@@ -247,6 +248,7 @@ export function ChatPage() {
             <ChatListView
               sessions={sessions}
               activeSessionId={activeSessionId}
+              runtimeBySession={runtimeBySession}
               onSelectSession={handleSelectSession}
               onCreateSession={handleCreateSession}
               onDeleteSession={(id) => void deleteSession(id)}

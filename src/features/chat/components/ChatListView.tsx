@@ -2,12 +2,14 @@
 
 import React, { useState } from "react";
 import { ConfirmDialog } from "@/shared";
+import type { SessionRuntime } from "../hooks/useChat";
 import type { ChatSession } from "../types";
 import { RejunteAvatar } from "./ChatIllustrations";
 
 interface ChatListViewProps {
   sessions: ChatSession[];
   activeSessionId: string;
+  runtimeBySession: Record<string, SessionRuntime>;
   onSelectSession: (sessionId: string) => void;
   onCreateSession: () => void;
   onDeleteSession: (sessionId: string) => void;
@@ -62,6 +64,7 @@ function formatSessionTime(timestamp: number): string {
 export function ChatListView({
   sessions,
   activeSessionId,
+  runtimeBySession,
   onSelectSession,
   onCreateSession,
   onDeleteSession,
@@ -112,6 +115,8 @@ export function ChatListView({
           {sessions.map((session) => {
             const isActive = session.id === activeSessionId;
             const recipesCount = countSavedRecipes(session);
+            const runtime = runtimeBySession[session.id];
+            const isSessionSending = runtime?.status === "sending";
 
             return (
               <li
@@ -139,9 +144,15 @@ export function ChatListView({
                       </span>
                     </div>
 
-                    <p className="mt-0.5 truncate text-[13px] text-[var(--ink-secondary)]">
-                      {getLastPreview(session)}
-                    </p>
+                    {isSessionSending ? (
+                      <p className="mt-0.5 truncate text-[13px] font-semibold text-[var(--accent-bot)]">
+                        {runtime?.progress?.message ?? "Enviando…"}
+                      </p>
+                    ) : (
+                      <p className="mt-0.5 truncate text-[13px] text-[var(--ink-secondary)]">
+                        {getLastPreview(session)}
+                      </p>
+                    )}
 
                     {recipesCount > 0 && (
                       <div className="mt-1.5">

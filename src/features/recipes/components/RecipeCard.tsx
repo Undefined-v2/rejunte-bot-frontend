@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import type { Recipe } from "../types";
 
 interface RecipeCardProps {
@@ -50,6 +50,7 @@ export function RecipeCard({
   recipe,
   defaultCollapsed = false,
 }: RecipeCardProps) {
+  const cardId = useId();
   const [stepsExpanded, setStepsExpanded] = useState(!defaultCollapsed);
   const [copied, setCopied] = useState(false);
 
@@ -118,9 +119,9 @@ export function RecipeCard({
             Tenés
           </p>
           <ul className="mt-1 flex flex-wrap gap-1.5">
-            {recipe.usedIngredients.map((item) => (
+            {recipe.usedIngredients.map((item, index) => (
               <li
-                key={item}
+                key={`${cardId}-used-${index}-${item}`}
                 className="rounded-md border border-[var(--border-hairline)] bg-[var(--surface-chrome)] px-2 py-0.5 text-[12px] text-[var(--ink-primary)]"
               >
                 {item}
@@ -141,9 +142,9 @@ export function RecipeCard({
               Te falta
             </p>
             <ul className="mt-1 flex flex-wrap gap-1.5">
-              {recipe.missingIngredients.map((item) => (
+              {recipe.missingIngredients.map((item, index) => (
                 <li
-                  key={item}
+                  key={`${cardId}-missing-${index}-${item}`}
                   className="rounded-md border border-[var(--accent-warm-border)] bg-[var(--accent-warm-bg)] px-2 py-0.5 text-[12px] font-medium text-[var(--accent-warm)]"
                 >
                   {item}

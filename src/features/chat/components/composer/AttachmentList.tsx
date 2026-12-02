@@ -28,9 +28,9 @@ export function AttachmentList({
 
   return (
     <div className="z-20 flex shrink-0 flex-col gap-2 border-t border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-2">
-      {batchErrors.map((err) => (
+      {batchErrors.map((err, index) => (
         <p
-          key={err}
+          key={`${index}-${err}`}
           role="alert"
           className="text-[12.5px] font-medium text-[var(--accent-warm)]"
         >

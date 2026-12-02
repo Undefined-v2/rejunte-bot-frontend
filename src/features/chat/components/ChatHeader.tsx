@@ -70,10 +70,9 @@ export function ChatHeader({
 
       <button
         type="button"
-        disabled={isSending}
         onClick={onCreateSession}
         aria-label="Nuevo chat"
-        className="shrink-0 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-1.5 text-[12px] font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-bot)] hover:bg-[var(--surface-chrome)] disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+        className="shrink-0 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-1.5 text-[12px] font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-bot)] hover:bg-[var(--surface-chrome)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
       >
         + Nuevo
       </button>
