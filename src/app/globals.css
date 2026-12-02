@@ -163,6 +163,15 @@ textarea {
   }
 }
 
+@keyframes text-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes typing-pulse {
   0%,
   80%,
@@ -190,6 +199,10 @@ textarea {
   animation: bubble-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.animate-text-fade {
+  animation: text-fade-in 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
 .typing-dot {
   animation: typing-pulse 1.2s ease-in-out infinite;
 }
@@ -208,6 +221,7 @@ textarea {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-bubble-in,
+  .animate-text-fade,
   .typing-dot,
   .animate-record-blink {
     animation: none;
