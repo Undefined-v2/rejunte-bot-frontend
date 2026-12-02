@@ -1,4 +1,5 @@
 import React from "react";
+import { AudioPlayer } from "@/features/media";
 import type { AttachmentPreview } from "../types";
 
 interface UserMessageProps {
@@ -130,12 +131,7 @@ export function UserMessage({
                     />
                   </div>
                 ) : att.kind === "audio" && att.url ? (
-                  <audio
-                    src={att.url}
-                    controls
-                    preload="metadata"
-                    className="h-10 w-full min-w-[210px]"
-                  />
+                  <AudioPlayer src={att.url} label={att.name} />
                 ) : (
                   <div className="flex items-center gap-2 rounded-lg border border-[var(--bubble-out-border)] bg-black/[0.04] px-2.5 py-1.5 text-[12.5px] font-medium text-[var(--ink-primary)]">
                     <AttachmentIcon kind={att.kind} />

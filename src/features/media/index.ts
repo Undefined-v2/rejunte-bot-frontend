@@ -1,3 +1,4 @@
+export { AudioPlayer } from "./components/AudioPlayer";
 export { CameraCaptureModal } from "./components/CameraCaptureModal";
 export {
   MAX_RECORDING_SECONDS,

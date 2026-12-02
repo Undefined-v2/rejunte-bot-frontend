@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { AudioPlayer } from "@/features/media";
 import type { AttachmentKind } from "../../types";
 
 export interface StagedAttachment {
@@ -67,14 +68,13 @@ export function AttachmentList({
                   />
                 ) : item.kind === "audio" && item.previewUrl ? (
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="truncate text-[12px] font-semibold text-[var(--ink-primary)]">
+                    <span className="truncate text-[11.5px] font-semibold text-[var(--ink-muted)]">
                       {item.file.name}
                     </span>
-                    <audio
+                    <AudioPlayer
                       src={item.previewUrl}
-                      controls
-                      preload="metadata"
-                      className="h-8 w-full"
+                      label={item.file.name}
+                      compact
                     />
                   </div>
                 ) : (
