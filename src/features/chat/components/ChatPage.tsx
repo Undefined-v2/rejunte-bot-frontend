@@ -229,27 +229,27 @@ export function ChatPage() {
         }}
       />
 
-      <div className="flex w-full max-w-[1120px] flex-col items-center justify-center md:flex-row md:items-center md:gap-10 lg:gap-12">
+      <div className="flex w-full max-w-[1160px] flex-col items-center justify-center md:flex-row md:items-center md:gap-10 lg:gap-14">
         {/* Desktop quiet editorial side panel */}
-        <aside className="hidden lg:flex max-w-[290px] flex-col items-start text-left">
+        <aside className="hidden lg:flex max-w-[330px] flex-col items-start text-left">
           <Image
             src={rejunteLogo}
             alt="Rejunte"
             priority
-            className="h-11 w-auto dark:brightness-0 dark:invert"
+            className="h-12 w-auto dark:brightness-0 dark:invert"
           />
 
-          <p className="mt-3 text-[15px] leading-[1.55] text-[var(--ink-secondary)]">
+          <p className="mt-4 text-[18px] font-medium leading-[1.5] text-[var(--ink-primary)]">
             Mostrá lo que tenés en la heladera o la alacena y recibí recetas
             posibles con esos ingredientes.
           </p>
 
-          <ul className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] font-medium text-[var(--ink-secondary)]">
+          <ul className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[14.5px] font-semibold text-[var(--ink-primary)]">
             {MODALITIES.map(({ label, Icon }) => (
               <li key={label} className="inline-flex items-center gap-1.5">
                 <Icon
-                  className="size-3.5 text-[var(--accent-bot)]"
-                  strokeWidth={1.75}
+                  className="size-4 text-[var(--accent-bot)]"
+                  strokeWidth={1.85}
                   aria-hidden="true"
                 />
                 <span>{label}</span>
@@ -257,13 +257,13 @@ export function ChatPage() {
             ))}
           </ul>
 
-          <p className="mt-5 text-[13px] leading-relaxed text-[var(--ink-muted)]">
+          <p className="mt-5 text-[14.5px] leading-[1.6] text-[var(--ink-secondary)]">
             Podés crear múltiples chats y guardar tus recetas favoritas en el
             dispositivo. Tocá la flecha arriba a la izquierda del teléfono para
             ver tus chats o tus favoritas.
           </p>
 
-          <KitchenTableSketch className="mt-7 w-[220px]" />
+          <KitchenTableSketch className="mt-8 w-[230px]" />
         </aside>
 
         {/* Centerpiece iPhone frame (desktop) / full-bleed (mobile) */}
