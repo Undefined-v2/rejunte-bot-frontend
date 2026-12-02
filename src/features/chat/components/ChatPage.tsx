@@ -1,6 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import rejunteLogo from "@/assets/img/rejunte-logo.webp";
 import { CameraCaptureModal } from "@/features/media";
 import { FavoritesView, useFavoriteRecipes } from "@/features/recipes";
 import { IPhoneFrame } from "@/shared";
@@ -224,9 +226,12 @@ export function ChatPage() {
       <div className="flex w-full max-w-[1120px] flex-col items-center justify-center md:flex-row md:items-center md:gap-10 lg:gap-12">
         {/* Desktop quiet editorial side panel */}
         <aside className="hidden lg:flex max-w-[290px] flex-col items-start text-left">
-          <p className="font-serif text-[40px] font-medium leading-[1.06] tracking-[-0.02em] text-[var(--ink-primary)]">
-            Rejunte
-          </p>
+          <Image
+            src={rejunteLogo}
+            alt="Rejunte"
+            priority
+            className="h-11 w-auto dark:brightness-0 dark:invert"
+          />
 
           <p className="mt-3 text-[15px] leading-[1.55] text-[var(--ink-secondary)]">
             Mostrá lo que tenés en la heladera o la alacena y recibí recetas

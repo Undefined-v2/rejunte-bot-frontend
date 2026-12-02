@@ -25,6 +25,27 @@ function formatRecipeAsText(recipe: Recipe): string {
   if (meta.length > 0) lines.push(meta.join(" · "));
   if (recipe.description) lines.push(recipe.description);
 
+  if (recipe.nutrition) {
+    const nutParts: string[] = [];
+    if (recipe.nutrition.calories !== null) {
+      nutParts.push(`${recipe.nutrition.calories} kcal`);
+    }
+    if (recipe.nutrition.carbsGrams !== null) {
+      nutParts.push(`${recipe.nutrition.carbsGrams} g carbos`);
+    }
+    if (recipe.nutrition.proteinGrams !== null) {
+      nutParts.push(`${recipe.nutrition.proteinGrams} g proteína`);
+    }
+    if (nutParts.length > 0) {
+      lines.push(`Nutrición por porción (aprox.): ${nutParts.join(" · ")}`);
+    }
+    if (recipe.nutrition.taccNote) {
+      lines.push(recipe.nutrition.taccNote);
+    } else if (recipe.nutrition.glutenFree !== null) {
+      lines.push(recipe.nutrition.glutenFree ? "Sin TACC" : "Con TACC");
+    }
+  }
+
   if (recipe.usedIngredients.length > 0) {
     lines.push("", "Tenés:");
     for (const item of recipe.usedIngredients) {
@@ -73,6 +94,27 @@ export function RecipeCard({
     recipe.timeMinutes !== null ||
     Boolean(recipe.difficulty) ||
     recipe.servings !== null;
+
+  const nutrition = recipe.nutrition;
+  const hasMacros =
+    nutrition !== null &&
+    (nutrition.calories !== null ||
+      nutrition.carbsGrams !== null ||
+      nutrition.proteinGrams !== null);
+  const hasTacc =
+    nutrition !== null &&
+    (nutrition.glutenFree !== null || Boolean(nutrition.taccNote));
+  const showNutrition = hasMacros || hasTacc;
+  const taccBadgeLabel =
+    nutrition?.glutenFree === true
+      ? "Sin TACC"
+      : nutrition?.glutenFree === false
+        ? "Con TACC"
+        : null;
+  const showTaccNote =
+    Boolean(nutrition?.taccNote) &&
+    nutrition?.taccNote?.trim().toLowerCase() !==
+      taccBadgeLabel?.toLowerCase();
 
   return (
     <article className="mt-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-3 text-[var(--ink-primary)]">
@@ -160,6 +202,60 @@ export function RecipeCard({
         <p className="mt-2 text-[13.5px] leading-snug text-[var(--ink-secondary)]">
           {recipe.description}
         </p>
+      )}
+
+      {showNutrition && nutrition && (
+        <div className="mt-2.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-chrome)] px-2.5 py-2">
+          {hasMacros && (
+            <div>
+              <p className="text-[11px] font-semibold text-[var(--ink-muted)]">
+                Aprox. por porción
+              </p>
+              <div className="mt-1 flex flex-wrap gap-1.5">
+                {nutrition.calories !== null && (
+                  <span className="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-[12px] font-semibold tabular-nums text-[var(--ink-primary)]">
+                    {nutrition.calories} kcal
+                  </span>
+                )}
+                {nutrition.carbsGrams !== null && (
+                  <span className="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-[12px] font-medium tabular-nums text-[var(--ink-secondary)]">
+                    {nutrition.carbsGrams} g carbos
+                  </span>
+                )}
+                {nutrition.proteinGrams !== null && (
+                  <span className="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-[12px] font-medium tabular-nums text-[var(--ink-secondary)]">
+                    {nutrition.proteinGrams} g proteína
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
+
+          {hasTacc && (
+            <div
+              className={`flex flex-wrap items-center gap-1.5 ${
+                hasMacros ? "mt-2 border-t border-[var(--border-hairline)] pt-2" : ""
+              }`}
+            >
+              {taccBadgeLabel && (
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${
+                    nutrition.glutenFree
+                      ? "border border-[var(--bubble-out-border)] bg-[var(--bubble-out)] text-[var(--ink-primary)]"
+                      : "border border-[var(--accent-warm-border)] bg-[var(--accent-warm-bg)] text-[var(--accent-warm)]"
+                  }`}
+                >
+                  {taccBadgeLabel}
+                </span>
+              )}
+              {showTaccNote && (
+                <span className="text-[12px] leading-snug text-[var(--ink-secondary)]">
+                  {nutrition.taccNote}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
       )}
 
       {recipe.usedIngredients.length > 0 && (

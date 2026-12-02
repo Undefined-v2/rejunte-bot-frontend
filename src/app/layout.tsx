@@ -19,6 +19,11 @@ export const metadata: Metadata = {
   title: "Rejunte — Recetas con lo que tenés en casa",
   description:
     "Enviá una foto, video, audio o texto con tus ingredientes y recibí recetas posibles al instante.",
+  icons: {
+    icon: [{ url: "/favicon.webp", type: "image/webp" }],
+    shortcut: [{ url: "/favicon.webp", type: "image/webp" }],
+    apple: [{ url: "/favicon.webp", type: "image/webp" }],
+  },
 };
 
 export const viewport: Viewport = {

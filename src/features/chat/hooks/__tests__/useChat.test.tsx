@@ -181,6 +181,7 @@ describe("useChat", () => {
             missingIngredients: [],
             steps: ["Cocinar todo"],
             healthyAlternative: false,
+            nutrition: null,
           },
         ],
       })

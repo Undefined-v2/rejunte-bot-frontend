@@ -1,3 +1,11 @@
+export interface NutritionInfo {
+  calories: number | null;
+  carbsGrams: number | null;
+  proteinGrams: number | null;
+  glutenFree: boolean | null;
+  taccNote: string | null;
+}
+
 export interface Recipe {
   name: string;
   description: string | null;
@@ -8,6 +16,7 @@ export interface Recipe {
   missingIngredients: string[];
   steps: string[];
   healthyAlternative: boolean;
+  nutrition: NutritionInfo | null;
 }
 
 export interface FavoriteRecipe {

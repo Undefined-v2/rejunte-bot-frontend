@@ -1,3 +1,4 @@
+import type { NutritionInfo } from "@/features/recipes/types";
 import type {
   ChatMessage,
   ChatResponse,
@@ -25,6 +26,25 @@ function stripObjectUrls(messages: ChatMessage[]): ChatMessage[] {
   });
 }
 
+function normalizeNutrition(raw: unknown): NutritionInfo | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const n = raw as Partial<NutritionInfo>;
+  const normalized: NutritionInfo = {
+    calories: typeof n.calories === "number" ? n.calories : null,
+    carbsGrams: typeof n.carbsGrams === "number" ? n.carbsGrams : null,
+    proteinGrams: typeof n.proteinGrams === "number" ? n.proteinGrams : null,
+    glutenFree: typeof n.glutenFree === "boolean" ? n.glutenFree : null,
+    taccNote: typeof n.taccNote === "string" ? n.taccNote : null,
+  };
+  const hasAnyValue =
+    normalized.calories !== null ||
+    normalized.carbsGrams !== null ||
+    normalized.proteinGrams !== null ||
+    normalized.glutenFree !== null ||
+    Boolean(normalized.taccNote);
+  return hasAnyValue ? normalized : null;
+}
+
 function normalizeRecipe(raw: unknown): Recipe {
   const r = (raw ?? {}) as Partial<Recipe>;
   return {
@@ -39,6 +59,7 @@ function normalizeRecipe(raw: unknown): Recipe {
       : [],
     steps: Array.isArray(r.steps) ? r.steps : [],
     healthyAlternative: Boolean(r.healthyAlternative),
+    nutrition: normalizeNutrition(r.nutrition),
   };
 }
 

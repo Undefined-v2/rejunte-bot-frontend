@@ -1,7 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import React from "react";
-import { RejunteAvatar } from "./ChatIllustrations";
+import rejunteLogo from "@/assets/img/rejunte-logo.webp";
 
 interface EmptyStateProps {
   onSelectExample: (text: string) => void;
@@ -20,9 +21,14 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div className="mx-auto flex max-w-[320px] flex-col items-center py-6 text-center">
-      <RejunteAvatar className="size-14" />
+      <Image
+        src={rejunteLogo}
+        alt="Rejunte"
+        priority
+        className="h-9 w-auto dark:brightness-0 dark:invert"
+      />
 
-      <h2 className="mt-3.5 font-serif text-[23px] font-medium leading-tight text-[var(--ink-primary)]">
+      <h2 className="mt-4 font-serif text-[23px] font-medium leading-tight text-[var(--ink-primary)]">
         ¿Qué tenés hoy en casa?
       </h2>
 

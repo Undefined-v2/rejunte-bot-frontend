@@ -85,6 +85,7 @@ export function useFavoriteRecipes() {
         usedIngredients: [...recipe.usedIngredients],
         missingIngredients: [...recipe.missingIngredients],
         steps: [...recipe.steps],
+        nutrition: recipe.nutrition ? { ...recipe.nutrition } : null,
       };
       return [{ id, recipe: copy, savedAt: Date.now() }, ...prev];
     });

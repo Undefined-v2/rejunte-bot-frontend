@@ -126,6 +126,14 @@ export const mockChatApi: ChatApiClient = {
               "Mezclá con los huevos batidos y sal, volvé a la sartén y cociná 3 minutos por lado.",
             ],
             healthyAlternative: false,
+            nutrition: {
+              calories: 340,
+              carbsGrams: 30,
+              proteinGrams: 14,
+              glutenFree: true,
+              taccNote:
+                "Sin TACC (verificá el logo Sin TACC en los productos envasados)",
+            },
           },
         ],
       };
@@ -159,6 +167,13 @@ export const mockChatApi: ChatApiClient = {
               "Agregá de a poco el agua reservada y el queso rallado hasta lograr una salsa cremosa.",
             ],
             healthyAlternative: false,
+            nutrition: {
+              calories: 460,
+              carbsGrams: 68,
+              proteinGrams: 16,
+              glutenFree: false,
+              taccNote: "Con TACC (lleva fideos de trigo)",
+            },
           },
         ],
       };
@@ -192,6 +207,14 @@ export const mockChatApi: ChatApiClient = {
             "Bajá el fuego, volcá los huevos apenas batidos y revolvé suave para que quede jugoso.",
           ],
           healthyAlternative: false,
+          nutrition: {
+            calories: 420,
+            carbsGrams: 38,
+            proteinGrams: 16,
+            glutenFree: true,
+            taccNote:
+              "Sin TACC (verificá el logo Sin TACC en los productos envasados)",
+          },
         },
         {
           name: "Papas al horno con cebolla dorada y huevo mollet",
@@ -207,6 +230,13 @@ export const mockChatApi: ChatApiClient = {
             "Serví con huevos mollet por encima.",
           ],
           healthyAlternative: true,
+          nutrition: {
+            calories: 320,
+            carbsGrams: 34,
+            proteinGrams: 12,
+            glutenFree: true,
+            taccNote: "Sin TACC",
+          },
         },
       ],
     };
