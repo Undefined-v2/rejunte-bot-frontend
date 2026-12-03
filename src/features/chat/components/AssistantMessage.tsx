@@ -179,7 +179,7 @@ export function AssistantMessage({
                   key={`${msgId}-uncertain-${index}-${item}`}
                   className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-2"
                 >
-                  <span className="text-[15px] font-semibold text-[var(--ink-primary)]">
+                  <span className="text-[15px] font-semibold text-[var(--ink-primary)] first-letter:uppercase">
                     ¿{item}?
                   </span>
 

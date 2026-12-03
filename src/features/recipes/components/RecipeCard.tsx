@@ -422,7 +422,9 @@ export function RecipeCard({
                       ·
                     </span>
                   )}
-                  <span className="text-[var(--ink-primary)]">{item}</span>
+                  <span className="inline-block text-[var(--ink-primary)] first-letter:uppercase">
+                    {item}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -438,7 +440,7 @@ export function RecipeCard({
               {recipe.missingIngredients.map((item, index) => (
                 <li
                   key={`${cardId}-missing-${index}-${item}`}
-                  className="rounded-pill border border-[var(--accent-warm-border)] bg-[var(--accent-warm-bg)] px-3 py-0.5 text-[13.5px] font-medium text-[var(--accent-warm)]"
+                  className="rounded-pill border border-[var(--accent-warm-border)] bg-[var(--accent-warm-bg)] px-3 py-0.5 text-[13.5px] font-medium text-[var(--accent-warm)] first-letter:uppercase"
                 >
                   {item}
                 </li>
