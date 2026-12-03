@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Mic, Type, Video } from "lucide-react";
+import { ArrowUpRight, Camera, Mic, Type, Video } from "lucide-react";
 import Image from "next/image";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import rejunteLogo from "@/assets/img/rejunte-logo.webp";
@@ -275,6 +275,24 @@ export function ChatPage() {
           </p>
 
           <KitchenTableSketch className="mt-8 w-[230px]" />
+
+          <footer className="mt-7 w-full border-t border-[var(--border-hairline)] pt-4 text-[13px] leading-[1.55] text-[var(--ink-muted)]">
+            Proyecto desarrollado para la{" "}
+            <a
+              href="https://hackathon-tup-2026.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[var(--ink-secondary)] underline decoration-[var(--border-hairline)] underline-offset-2 transition-colors hover:text-[var(--accent-bot)] hover:decoration-[var(--accent-bot)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+            >
+              Hackatón organizada por la UTN Pacheco
+              <ArrowUpRight
+                className="ml-0.5 inline size-3.5 align-text-bottom"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+            </a>
+            .
+          </footer>
         </aside>
 
         {/* Centerpiece iPhone frame (desktop) / full-bleed (mobile) */}
