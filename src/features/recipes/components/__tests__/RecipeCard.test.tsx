@@ -29,7 +29,7 @@ describe("RecipeCard", () => {
     expect(screen.queryByText("Tenés")).not.toBeInTheDocument();
     expect(screen.queryByText(/min/)).not.toBeInTheDocument();
     expect(screen.queryByText(/porci/)).not.toBeInTheDocument();
-    expect(screen.queryByText("Te falta")).not.toBeInTheDocument();
+    expect(screen.queryByText("Vas a necesitar")).not.toBeInTheDocument();
     expect(
       screen.queryByText("Opción más saludable")
     ).not.toBeInTheDocument();
@@ -79,7 +79,7 @@ describe("RecipeCard", () => {
     expect(
       screen.getByText("Con TACC (lleva pan rallado)")
     ).toBeInTheDocument();
-    expect(screen.getByText("Te falta")).toBeInTheDocument();
+    expect(screen.getByText("Vas a necesitar")).toBeInTheDocument();
     expect(screen.getByText("Pan rallado")).toBeInTheDocument();
 
     await user.click(
@@ -124,7 +124,7 @@ describe("RecipeCard", () => {
     ).toBeInTheDocument();
   });
 
-  it("muestra 'Vas a necesitar' y oculta 'Te falta' y '¡Tenés todo!' cuando se pide un plato sin ingredientes propios", () => {
+  it("muestra 'Vas a necesitar' una sola vez y oculta '¡Tenés todo!' cuando se pide un plato sin ingredientes propios", () => {
     const recipe: Recipe = {
       name: "Pizza casera",
       description: null,
@@ -140,9 +140,8 @@ describe("RecipeCard", () => {
 
     render(<RecipeCard recipe={recipe} withoutUserIngredients />);
 
-    expect(screen.getByText("Vas a necesitar")).toBeInTheDocument();
+    expect(screen.getAllByText("Vas a necesitar")).toHaveLength(1);
     expect(screen.queryByText("Usás")).not.toBeInTheDocument();
-    expect(screen.queryByText("Te falta")).not.toBeInTheDocument();
     expect(screen.queryByText("¡Tenés todo!")).not.toBeInTheDocument();
     expect(screen.queryByText("Balance del plato")).not.toBeInTheDocument();
   });

@@ -63,7 +63,7 @@ function formatRecipeAsText(
   }
 
   if (recipe.missingIngredients.length > 0) {
-    lines.push("", "Te falta:");
+    lines.push("", "Vas a necesitar:");
     for (const item of recipe.missingIngredients) {
       lines.push(`- ${item}`);
     }
@@ -401,7 +401,7 @@ export function RecipeCard({
         </div>
       )}
 
-      {/* Ingredients: "Vas a necesitar" when requested without user ingredients, otherwise "Usás" + "Te falta" */}
+      {/* Ingredients: "Vas a necesitar" when requested without user ingredients, otherwise "Usás" + "Vas a necesitar" */}
       <div className="mt-3.5 border-t border-[var(--border-hairline)] pt-3">
         {recipe.usedIngredients.length > 0 && (
           <div>
@@ -432,7 +432,7 @@ export function RecipeCard({
         {recipe.missingIngredients.length > 0 ? (
           <div className={recipe.usedIngredients.length > 0 ? "mt-3" : ""}>
             <p className="text-[13.5px] font-bold text-[var(--accent-warm)]">
-              Te falta
+              Vas a necesitar
             </p>
             <ul className="mt-1.5 flex flex-wrap gap-1.5">
               {recipe.missingIngredients.map((item, index) => (
