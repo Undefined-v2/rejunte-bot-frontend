@@ -87,6 +87,7 @@ export function useFavoriteRecipes() {
           missingIngredients: [...recipe.missingIngredients],
           steps: [...recipe.steps],
           nutrition: recipe.nutrition ? { ...recipe.nutrition } : null,
+          plateBalance: recipe.plateBalance ? { ...recipe.plateBalance } : null,
         };
         return [
           {

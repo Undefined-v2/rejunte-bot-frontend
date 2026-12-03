@@ -1,4 +1,4 @@
-import type { NutritionInfo } from "@/features/recipes/types";
+import type { NutritionInfo, PlateBalance } from "@/features/recipes/types";
 import type {
   ChatMessage,
   ChatResponse,
@@ -45,6 +45,26 @@ function normalizeNutrition(raw: unknown): NutritionInfo | null {
   return hasAnyValue ? normalized : null;
 }
 
+function normalizePlateBalance(raw: unknown): PlateBalance | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const p = raw as Partial<PlateBalance>;
+  const normalized: PlateBalance = {
+    veggiesAndFiber:
+      typeof p.veggiesAndFiber === "boolean" ? p.veggiesAndFiber : null,
+    protein: typeof p.protein === "boolean" ? p.protein : null,
+    carbs: typeof p.carbs === "boolean" ? p.carbs : null,
+    healthyFats: typeof p.healthyFats === "boolean" ? p.healthyFats : null,
+    pairingTip: typeof p.pairingTip === "string" ? p.pairingTip : null,
+  };
+  const hasAnyValue =
+    normalized.veggiesAndFiber !== null ||
+    normalized.protein !== null ||
+    normalized.carbs !== null ||
+    normalized.healthyFats !== null ||
+    Boolean(normalized.pairingTip);
+  return hasAnyValue ? normalized : null;
+}
+
 function normalizeRecipe(raw: unknown): Recipe {
   const r = (raw ?? {}) as Partial<Recipe>;
   return {
@@ -60,6 +80,7 @@ function normalizeRecipe(raw: unknown): Recipe {
     steps: Array.isArray(r.steps) ? r.steps : [],
     healthyAlternative: Boolean(r.healthyAlternative),
     nutrition: normalizeNutrition(r.nutrition),
+    plateBalance: normalizePlateBalance(r.plateBalance),
   };
 }
 

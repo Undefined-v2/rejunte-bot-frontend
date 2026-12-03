@@ -136,6 +136,14 @@ export const mockChatApi: ChatApiClient = {
               glutenFree: false,
               taccNote: "Con TACC (lleva harina de trigo)",
             },
+            plateBalance: {
+              veggiesAndFiber: false,
+              protein: true,
+              carbs: true,
+              healthyFats: false,
+              pairingTip:
+                "Sumale una ensalada rápida de rúcula y tomate con un chorrito de aceite de oliva.",
+            },
           },
         ],
       };
@@ -279,6 +287,13 @@ export const mockChatApi: ChatApiClient = {
             proteinGrams: 12,
             glutenFree: true,
             taccNote: "Sin TACC",
+          },
+          plateBalance: {
+            veggiesAndFiber: true,
+            protein: true,
+            carbs: true,
+            healthyFats: true,
+            pairingTip: null,
           },
         },
       ],

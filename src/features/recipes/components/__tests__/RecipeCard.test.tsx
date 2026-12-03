@@ -144,5 +144,74 @@ describe("RecipeCard", () => {
     expect(screen.queryByText("Usás")).not.toBeInTheDocument();
     expect(screen.queryByText("Te falta")).not.toBeInTheDocument();
     expect(screen.queryByText("¡Tenés todo!")).not.toBeInTheDocument();
+    expect(screen.queryByText("Balance del plato")).not.toBeInTheDocument();
+  });
+
+  it("renderiza los pilares de plateBalance (ocultando null) y el pairingTip", () => {
+    const recipe: Recipe = {
+      name: "Milanesas al horno",
+      description: null,
+      timeMinutes: 35,
+      difficulty: "fácil",
+      servings: 2,
+      usedIngredients: ["Carne", "Papas"],
+      missingIngredients: [],
+      steps: ["Hornear"],
+      healthyAlternative: false,
+      nutrition: null,
+      plateBalance: {
+        veggiesAndFiber: false,
+        protein: true,
+        carbs: true,
+        healthyFats: null,
+        pairingTip:
+          "Sumale una ensalada rápida de tomate y lechuga con aceite de oliva.",
+      },
+    };
+
+    render(<RecipeCard recipe={recipe} />);
+
+    expect(screen.getByText("Balance del plato")).toBeInTheDocument();
+    expect(screen.getByText("Verduras y fibra")).toBeInTheDocument();
+    expect(screen.getByText("Proteína")).toBeInTheDocument();
+    expect(screen.getByText("Carbohidratos")).toBeInTheDocument();
+    expect(screen.queryByText("Grasas saludables")).not.toBeInTheDocument();
+    expect(screen.queryByText("Plato completo")).not.toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Sumale una ensalada rápida de tomate y lechuga con aceite de oliva."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("muestra badge 'Plato completo' cuando los 4 pilares son true y pairingTip es null", () => {
+    const recipe: Recipe = {
+      name: "Bowl completo",
+      description: null,
+      timeMinutes: 20,
+      difficulty: "fácil",
+      servings: 2,
+      usedIngredients: ["Arroz", "Pollo", "Palta", "Brócoli"],
+      missingIngredients: [],
+      steps: ["Armar el bowl"],
+      healthyAlternative: true,
+      nutrition: null,
+      plateBalance: {
+        veggiesAndFiber: true,
+        protein: true,
+        carbs: true,
+        healthyFats: true,
+        pairingTip: null,
+      },
+    };
+
+    render(<RecipeCard recipe={recipe} />);
+
+    expect(screen.getByText("Balance del plato")).toBeInTheDocument();
+    expect(screen.getByText("Plato completo")).toBeInTheDocument();
+    expect(screen.getByText("Verduras y fibra")).toBeInTheDocument();
+    expect(screen.getByText("Proteína")).toBeInTheDocument();
+    expect(screen.getByText("Carbohidratos")).toBeInTheDocument();
+    expect(screen.getByText("Grasas saludables")).toBeInTheDocument();
   });
 });

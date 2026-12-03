@@ -6,6 +6,14 @@ export interface NutritionInfo {
   taccNote: string | null;
 }
 
+export interface PlateBalance {
+  veggiesAndFiber: boolean | null;
+  protein: boolean | null;
+  carbs: boolean | null;
+  healthyFats: boolean | null;
+  pairingTip: string | null;
+}
+
 export interface Recipe {
   name: string;
   description: string | null;
@@ -17,6 +25,7 @@ export interface Recipe {
   steps: string[];
   healthyAlternative: boolean;
   nutrition: NutritionInfo | null;
+  plateBalance?: PlateBalance | null;
 }
 
 export interface FavoriteRecipe {

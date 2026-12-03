@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart } from "lucide-react";
+import { Check, Heart, Lightbulb } from "lucide-react";
 import React, { useId, useState } from "react";
 import type { Recipe } from "../types";
 
@@ -49,6 +49,10 @@ function formatRecipeAsText(
     } else if (recipe.nutrition.glutenFree !== null) {
       lines.push(recipe.nutrition.glutenFree ? "Sin TACC" : "Con TACC");
     }
+  }
+
+  if (recipe.plateBalance?.pairingTip) {
+    lines.push(`Sugerencia: ${recipe.plateBalance.pairingTip}`);
   }
 
   if (recipe.usedIngredients.length > 0) {
@@ -156,6 +160,49 @@ export function RecipeCard({
     Boolean(nutrition?.taccNote) &&
     nutrition?.taccNote?.trim().toLowerCase() !==
       taccBadgeLabel?.toLowerCase();
+
+  const plateBalance = recipe.plateBalance ?? null;
+  const platePillars: Array<{ key: string; label: string; covered: boolean }> =
+    [];
+  if (plateBalance) {
+    if (plateBalance.veggiesAndFiber !== null) {
+      platePillars.push({
+        key: "veggiesAndFiber",
+        label: "Verduras y fibra",
+        covered: plateBalance.veggiesAndFiber,
+      });
+    }
+    if (plateBalance.protein !== null) {
+      platePillars.push({
+        key: "protein",
+        label: "Proteína",
+        covered: plateBalance.protein,
+      });
+    }
+    if (plateBalance.carbs !== null) {
+      platePillars.push({
+        key: "carbs",
+        label: "Carbohidratos",
+        covered: plateBalance.carbs,
+      });
+    }
+    if (plateBalance.healthyFats !== null) {
+      platePillars.push({
+        key: "healthyFats",
+        label: "Grasas saludables",
+        covered: plateBalance.healthyFats,
+      });
+    }
+  }
+  const allPillarsCovered =
+    plateBalance !== null &&
+    plateBalance.veggiesAndFiber === true &&
+    plateBalance.protein === true &&
+    plateBalance.carbs === true &&
+    plateBalance.healthyFats === true;
+  const showPlateBalance =
+    plateBalance !== null &&
+    (platePillars.length > 0 || Boolean(plateBalance.pairingTip));
 
   return (
     <article className="mt-3 rounded-card border border-[var(--border-hairline)] bg-[var(--surface-card)] p-4 text-[var(--ink-primary)]">
@@ -298,6 +345,57 @@ export function RecipeCard({
                   {nutrition.taccNote}
                 </span>
               )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Plate Balance section (wellness-oriented, no guilt cues) */}
+      {showPlateBalance && plateBalance && (
+        <div className="mt-3.5 border-t border-[var(--border-hairline)] pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[13px] font-semibold text-[var(--ink-muted)]">
+              Balance del plato
+            </p>
+            {allPillarsCovered && (
+              <span className="rounded-pill border border-[var(--bubble-out-border)] bg-[var(--bubble-out)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--ink-primary)]">
+                Plato completo
+              </span>
+            )}
+          </div>
+
+          {platePillars.length > 0 && (
+            <ul className="mt-2 flex flex-wrap gap-1.5">
+              {platePillars.map((pillar) => (
+                <li
+                  key={pillar.key}
+                  className={`inline-flex items-center gap-1 rounded-pill border px-2.5 py-0.5 text-[13px] ${
+                    pillar.covered
+                      ? "border-[var(--bubble-out-border)] bg-[var(--bubble-out)] font-semibold text-[var(--ink-primary)]"
+                      : "border-[var(--border-hairline)] bg-transparent font-medium text-[var(--ink-muted)]"
+                  }`}
+                >
+                  {pillar.covered && (
+                    <Check
+                      className="size-3.5 shrink-0 text-[var(--accent-bot)]"
+                      strokeWidth={2.2}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{pillar.label}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {plateBalance.pairingTip && (
+            <div className="mt-2.5 flex items-start gap-2 rounded-control bg-[var(--surface-subtle)] px-3 py-2 text-[13.5px] leading-snug text-[var(--ink-secondary)]">
+              <Lightbulb
+                className="mt-0.5 size-4 shrink-0 text-[var(--accent-bot)]"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <p>{plateBalance.pairingTip}</p>
             </div>
           )}
         </div>
