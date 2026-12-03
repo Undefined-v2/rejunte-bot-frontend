@@ -50,6 +50,17 @@ describe("chatApi", () => {
       "5b0f6b0e-1234-4567-89ab-cdef01234567"
     );
     expect(fdWithConv.getAll("files")).toHaveLength(0);
+    expect(fdWithConv.has("confirmTranscript")).toBe(false);
+
+    const fdConfirm = buildMessageFormData({
+      conversationId: "5b0f6b0e-1234-4567-89ab-cdef01234567",
+      text: "tengo arroz y pollo",
+      files: [f1],
+      confirmTranscript: true,
+    });
+    expect(fdConfirm.get("confirmTranscript")).toBe("true");
+    expect(fdConfirm.get("text")).toBe("tengo arroz y pollo");
+    expect(fdConfirm.getAll("files")).toHaveLength(0);
   });
 
   it("llama a onProgress por cada evento progress y resuelve con el result", async () => {

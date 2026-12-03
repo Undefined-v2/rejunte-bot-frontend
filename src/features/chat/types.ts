@@ -2,12 +2,13 @@ import type { Recipe } from "@/features/recipes/types";
 
 export type { Recipe };
 
-export type ChatResponseKind = "recipes" | "question" | "guide";
+export type ChatResponseKind = "recipes" | "question" | "guide" | "transcript";
 
 export interface ChatResponse {
   conversationId: string;
   kind: ChatResponseKind;
   message: string;
+  transcript?: string | null;
   ingredients: string[];
   uncertainIngredients: string[];
   recipes: Recipe[];
@@ -50,6 +51,7 @@ export type ChatMessage =
 export interface ChatError {
   message: string;
   retryable: boolean;
+  suggestReRecord?: boolean;
   retry: () => void;
 }
 
@@ -75,6 +77,7 @@ export interface SendMessageInput {
   conversationId: string | null;
   text: string;
   files: File[];
+  confirmTranscript?: boolean;
 }
 
 export interface ChatApiClient {

@@ -1,15 +1,20 @@
 "use client";
 
-import { X } from "lucide-react";
+import { Mic, X } from "lucide-react";
 import React from "react";
 import type { ChatError } from "../types";
 
 interface ErrorBannerProps {
   error: ChatError;
   onDismiss: () => void;
+  onStartRecording?: () => void;
 }
 
-export function ErrorBanner({ error, onDismiss }: ErrorBannerProps) {
+export function ErrorBanner({
+  error,
+  onDismiss,
+  onStartRecording,
+}: ErrorBannerProps) {
   return (
     <div
       role="alert"
@@ -29,15 +34,30 @@ export function ErrorBanner({ error, onDismiss }: ErrorBannerProps) {
         </button>
       </div>
 
-      {error.retryable && (
-        <div>
-          <button
-            type="button"
-            onClick={error.retry}
-            className="btn-press rounded-control bg-[var(--accent-warm)] px-3.5 py-1.5 text-[14px] font-semibold text-white hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-warm)]"
-          >
-            Reintentar
-          </button>
+      {(error.retryable || (error.suggestReRecord && onStartRecording)) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {error.retryable && (
+            <button
+              type="button"
+              onClick={error.retry}
+              className="btn-press rounded-control bg-[var(--accent-warm)] px-3.5 py-1.5 text-[14px] font-semibold text-white hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-warm)]"
+            >
+              Reintentar
+            </button>
+          )}
+          {error.suggestReRecord && onStartRecording && (
+            <button
+              type="button"
+              onClick={() => {
+                onDismiss();
+                onStartRecording();
+              }}
+              className="btn-press inline-flex items-center gap-1.5 rounded-control border border-[var(--accent-warm-border)] bg-[var(--surface-chrome)] px-3.5 py-1.5 text-[14px] font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-bot)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+            >
+              <Mic className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              Grabar de nuevo
+            </button>
+          )}
         </div>
       )}
     </div>

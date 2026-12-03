@@ -106,7 +106,8 @@ export function migrateChatResponse(raw: unknown): ChatResponse {
   if (
     res.kind === "recipes" ||
     res.kind === "question" ||
-    res.kind === "guide"
+    res.kind === "guide" ||
+    res.kind === "transcript"
   ) {
     kind = res.kind;
   } else {
@@ -118,6 +119,7 @@ export function migrateChatResponse(raw: unknown): ChatResponse {
       typeof res.conversationId === "string" ? res.conversationId : "",
     kind,
     message: typeof res.message === "string" ? res.message : "",
+    transcript: typeof res.transcript === "string" ? res.transcript : null,
     ingredients,
     uncertainIngredients,
     recipes,

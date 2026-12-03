@@ -157,6 +157,17 @@ export function ChatPage() {
     [sendMessage]
   );
 
+  const handleConfirmTranscript = useCallback(
+    (correctedText?: string) => {
+      void sendMessage({
+        text: correctedText ?? "",
+        files: [],
+        confirmTranscript: true,
+      });
+    },
+    [sendMessage]
+  );
+
   const handleCameraCapture = useCallback(
     async ({
       url,
@@ -344,6 +355,7 @@ export function ChatPage() {
                 onDismissError={dismissError}
                 onSelectExample={handleSelectExample}
                 onQuickReply={handleQuickReply}
+                onConfirmTranscript={handleConfirmTranscript}
                 onOpenCamera={() => setIsCameraOpen(true)}
                 onStartRecording={() => composerRef.current?.startRecording()}
                 onFocusInput={() => composerRef.current?.focusInput()}

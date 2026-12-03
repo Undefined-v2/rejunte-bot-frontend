@@ -32,7 +32,12 @@ function generateUuid(): string {
 
 export const mockChatApi: ChatApiClient = {
   async sendMessageStream(
-    { text = "", files = [], conversationId }: SendMessageInput,
+    {
+      text = "",
+      files = [],
+      conversationId,
+      confirmTranscript,
+    }: SendMessageInput,
     onProgress: (progress: ChatProgress) => void,
     signal: AbortSignal
   ): Promise<ChatResponse> {
@@ -54,6 +59,19 @@ export const mockChatApi: ChatApiClient = {
     onProgress({ stage: "analyzing", message: analyzingMessage });
 
     await delay(800, signal);
+
+    if (hasAudio && !confirmTranscript) {
+      const heard = "Tengo fideos, un diente de ajo, queso rallado y medio limón";
+      return {
+        conversationId: nextConversationId,
+        kind: "transcript",
+        message: `Entendí esto: «${heard}» ¿Es así? Si algo no está bien, corregime.`,
+        transcript: heard,
+        ingredients: [],
+        uncertainIngredients: [],
+        recipes: [],
+      };
+    }
 
     if (
       normalized.includes("hola") &&
@@ -190,12 +208,13 @@ export const mockChatApi: ChatApiClient = {
       };
     }
 
-    if (hasAudio) {
+    if (confirmTranscript) {
       await delay(750, signal);
       return {
         conversationId: nextConversationId,
         kind: "recipes",
-        message: "Escuché tu audio. Con lo que contaste te armé esto:",
+        message: "Bárbaro, con eso te armé esta receta:",
+        transcript: null,
         ingredients: ["Fideos", "Ajo", "Limón", "Queso rallado"],
         uncertainIngredients: [],
         recipes: [

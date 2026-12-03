@@ -88,4 +88,63 @@ describe("AssistantMessage", () => {
     expect(screen.queryByRole("button", { name: "Sí" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "No" })).not.toBeInTheDocument();
   });
+
+  it("en modo transcript muestra el texto entendido y permite confirmar, corregir o grabar de nuevo", async () => {
+    const user = userEvent.setup();
+    const onConfirmTranscript = vi.fn();
+    const onStartRecording = vi.fn();
+
+    const response: ChatResponse = {
+      conversationId: "conv-3",
+      kind: "transcript",
+      message: "Entendí esto: «Tengo arroz y huevos» ¿Es así?",
+      transcript: "Tengo arroz y huevos",
+      ingredients: [],
+      uncertainIngredients: [],
+      recipes: [],
+    };
+
+    const { rerender } = render(
+      <AssistantMessage
+        response={response}
+        isLastMessage
+        onConfirmTranscript={onConfirmTranscript}
+        onStartRecording={onStartRecording}
+      />
+    );
+
+    expect(screen.getByText("“Tengo arroz y huevos”")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Sí, es eso" }));
+    expect(onConfirmTranscript).toHaveBeenCalledWith();
+
+    await user.click(screen.getByRole("button", { name: "Grabar de nuevo" }));
+    expect(onStartRecording).toHaveBeenCalledTimes(1);
+
+    // Corregir con textarea precargado
+    await user.click(screen.getByRole("button", { name: "Corregir" }));
+    const editBox = screen.getByLabelText(/Corregí la transcripción/i);
+    expect(editBox).toHaveValue("Tengo arroz y huevos");
+    await user.clear(editBox);
+    await user.type(editBox, "Tengo arroz, pollo y huevos");
+    await user.click(
+      screen.getByRole("button", { name: "Enviar corrección" })
+    );
+    expect(onConfirmTranscript).toHaveBeenCalledWith(
+      "Tengo arroz, pollo y huevos"
+    );
+
+    // Cuando deja de ser el último mensaje, oculta las acciones
+    rerender(
+      <AssistantMessage
+        response={response}
+        isLastMessage={false}
+        onConfirmTranscript={onConfirmTranscript}
+        onStartRecording={onStartRecording}
+      />
+    );
+    expect(
+      screen.queryByRole("button", { name: "Sí, es eso" })
+    ).not.toBeInTheDocument();
+  });
 });

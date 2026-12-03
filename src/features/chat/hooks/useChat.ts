@@ -23,6 +23,7 @@ import type {
 export interface DraftPayload {
   text: string;
   files: File[];
+  confirmTranscript?: boolean;
 }
 
 export interface ConversationRuntime {
@@ -503,10 +504,13 @@ export function useChat(options: UseChatOptions = {}) {
   const sendMessageToConversation = useCallback(
     async (
       targetId: string,
-      { text, files = [] }: DraftPayload
+      { text, files = [], confirmTranscript = false }: DraftPayload
     ): Promise<boolean> => {
       const trimmed = text.trim();
-      if (!trimmed && files.length === 0) return false;
+      const effectiveFiles = confirmTranscript ? [] : files;
+      if (!confirmTranscript && !trimmed && effectiveFiles.length === 0) {
+        return false;
+      }
 
       const currentRuntime =
         stateRef.current.runtimeByConversation[targetId] ?? IDLE_RUNTIME;
@@ -520,7 +524,7 @@ export function useChat(options: UseChatOptions = {}) {
       const userMessageId = `user-${Date.now()}-${Math.random()
         .toString(16)
         .slice(2, 7)}`;
-      const attachments = createAttachmentPreviews(files);
+      const attachments = createAttachmentPreviews(effectiveFiles);
       for (const att of attachments) {
         if (att.url) createdUrlsRef.current.push(att.url);
       }
@@ -528,7 +532,7 @@ export function useChat(options: UseChatOptions = {}) {
       const userMessage: ChatMessage = {
         id: userMessageId,
         role: "user",
-        text: trimmed,
+        text: trimmed || (confirmTranscript ? "Sí, es eso" : ""),
         attachments,
         time: getCurrentTimeLabel(),
       };
@@ -547,7 +551,8 @@ export function useChat(options: UseChatOptions = {}) {
           {
             conversationId: targetConversationId,
             text: trimmed,
-            files,
+            files: effectiveFiles,
+            confirmTranscript: confirmTranscript || undefined,
           },
           (progress) => {
             dispatch({
@@ -591,8 +596,8 @@ export function useChat(options: UseChatOptions = {}) {
             id: targetId,
             removeMessageId: userMessageId,
           });
-          if (isStillActive) {
-            onRestoreDraftRef.current?.({ text, files });
+          if (isStillActive && !confirmTranscript) {
+            onRestoreDraftRef.current?.({ text, files: effectiveFiles });
           }
           return false;
         }
@@ -600,9 +605,11 @@ export function useChat(options: UseChatOptions = {}) {
         const errorMessage =
           err instanceof ApiError ? err.detail : NETWORK_ERROR_MESSAGE;
         const retryable = err instanceof ApiError ? err.retryable : true;
+        const suggestReRecord =
+          confirmTranscript && err instanceof ApiError && err.status === 400;
 
-        if (isStillActive) {
-          onRestoreDraftRef.current?.({ text, files });
+        if (isStillActive && !confirmTranscript) {
+          onRestoreDraftRef.current?.({ text, files: effectiveFiles });
         }
 
         dispatch({
@@ -612,8 +619,13 @@ export function useChat(options: UseChatOptions = {}) {
           error: {
             message: errorMessage,
             retryable,
+            suggestReRecord,
             retry: () => {
-              void sendToConversationRef.current?.(targetId, { text, files });
+              void sendToConversationRef.current?.(targetId, {
+                text,
+                files: effectiveFiles,
+                confirmTranscript,
+              });
             },
           },
         });

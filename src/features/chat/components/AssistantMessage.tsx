@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useId } from "react";
+import { Mic, Pencil } from "lucide-react";
+import React, { useId, useState } from "react";
 import { IngredientChips, RecipeCard } from "@/features/recipes";
 import type { ChatResponse, Recipe } from "../types";
 
@@ -11,6 +12,7 @@ interface AssistantMessageProps {
   isLastMessage?: boolean;
   isSending?: boolean;
   onQuickReply?: (text: string) => void;
+  onConfirmTranscript?: (correctedText?: string) => void;
   onOpenCamera?: () => void;
   onStartRecording?: () => void;
   onFocusInput?: () => void;
@@ -25,6 +27,7 @@ export function AssistantMessage({
   isLastMessage = false,
   isSending = false,
   onQuickReply,
+  onConfirmTranscript,
   onOpenCamera,
   onStartRecording,
   onFocusInput,
@@ -32,10 +35,25 @@ export function AssistantMessage({
   onToggleFavorite,
 }: AssistantMessageProps) {
   const msgId = useId();
+  const [isEditingTranscript, setIsEditingTranscript] = useState(false);
+  const [editedTranscript, setEditedTranscript] = useState(
+    response.transcript ?? ""
+  );
+
   const collapseSteps = response.recipes.length > 1;
   const showInteractiveActions = isLastMessage && !isSending;
   const withoutUserIngredients =
     response.kind === "recipes" && response.ingredients.length === 0;
+
+  const handleTranscriptEditSubmit = (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
+    event.preventDefault();
+    const trimmed = editedTranscript.trim();
+    if (!trimmed) return;
+    setIsEditingTranscript(false);
+    onConfirmTranscript?.(trimmed);
+  };
 
   return (
     <div
@@ -54,8 +72,101 @@ export function AssistantMessage({
           <p className="whitespace-pre-line break-words">{response.message}</p>
         )}
 
+        {/* transcript: quoted audio transcription + confirm / correct / re-record actions */}
+        {response.kind === "transcript" && (
+          <div className="mt-3">
+            {response.transcript && !isEditingTranscript && (
+              <blockquote className="rounded-control border-l-2 border-[var(--accent-bot)] bg-[var(--surface-subtle)] px-3 py-2 text-[15px] italic leading-relaxed text-[var(--ink-primary)]">
+                “{response.transcript}”
+              </blockquote>
+            )}
+
+            {showInteractiveActions &&
+              (isEditingTranscript ? (
+                <form
+                  onSubmit={handleTranscriptEditSubmit}
+                  className="mt-2 flex flex-col gap-2"
+                >
+                  <label htmlFor={`${msgId}-transcript-edit`} className="sr-only">
+                    Corregí la transcripción del audio
+                  </label>
+                  <textarea
+                    id={`${msgId}-transcript-edit`}
+                    rows={3}
+                    autoFocus
+                    value={editedTranscript}
+                    onChange={(e) => setEditedTranscript(e.target.value)}
+                    className="w-full rounded-control border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-2 text-[16px] leading-relaxed text-[var(--ink-primary)] focus:border-[var(--accent-bot)] focus:bg-[var(--surface-chrome)] focus:outline-none"
+                  />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="submit"
+                      disabled={editedTranscript.trim().length === 0}
+                      className="btn-press min-h-9 rounded-control bg-[var(--accent-bot)] px-3.5 py-1.5 text-[14px] font-semibold text-white hover:bg-[var(--accent-bot-hover)] disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+                    >
+                      Enviar corrección
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditedTranscript(response.transcript ?? "");
+                        setIsEditingTranscript(false);
+                      }}
+                      className="btn-press min-h-9 rounded-control border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3.5 py-1.5 text-[14px] font-semibold text-[var(--ink-secondary)] hover:border-[var(--accent-bot)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {onConfirmTranscript && (
+                    <button
+                      type="button"
+                      onClick={() => onConfirmTranscript()}
+                      className="btn-press min-h-9 rounded-control bg-[var(--accent-bot)] px-3.5 py-1.5 text-[14px] font-semibold text-white hover:bg-[var(--accent-bot-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+                    >
+                      Sí, es eso
+                    </button>
+                  )}
+                  {onConfirmTranscript && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditedTranscript(response.transcript ?? "");
+                        setIsEditingTranscript(true);
+                      }}
+                      className="btn-press inline-flex min-h-9 items-center gap-1.5 rounded-control border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3.5 py-1.5 text-[14px] font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-bot)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+                    >
+                      <Pencil
+                        className="size-3.5"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                      Corregir
+                    </button>
+                  )}
+                  {onStartRecording && (
+                    <button
+                      type="button"
+                      onClick={onStartRecording}
+                      className="btn-press inline-flex min-h-9 items-center gap-1.5 rounded-control border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3.5 py-1.5 text-[14px] font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-bot)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-bot)]"
+                    >
+                      <Mic
+                        className="size-3.5"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                      Grabar de nuevo
+                    </button>
+                  )}
+                </div>
+              ))}
+          </div>
+        )}
+
         {/* recipes & question show confirmed ingredients under "Tenés:" */}
-        {response.kind !== "guide" && (
+        {response.kind !== "guide" && response.kind !== "transcript" && (
           <IngredientChips ingredients={response.ingredients} />
         )}
 

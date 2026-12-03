@@ -76,23 +76,28 @@ export function buildMessageFormData({
   text,
   files,
   conversationId,
+  confirmTranscript,
 }: {
   text?: string;
   files?: File[];
   conversationId?: string | null;
+  confirmTranscript?: boolean;
 }): FormData {
   const formData = new FormData();
   const trimmed = text?.trim();
   if (trimmed) {
     formData.append("text", trimmed);
   }
-  if (files && files.length > 0) {
+  if (!confirmTranscript && files && files.length > 0) {
     for (const file of files) {
       formData.append("files", file);
     }
   }
   if (conversationId) {
     formData.append("conversationId", conversationId);
+  }
+  if (confirmTranscript) {
+    formData.append("confirmTranscript", "true");
   }
   return formData;
 }

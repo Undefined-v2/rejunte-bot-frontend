@@ -305,4 +305,69 @@ describe("useChat", () => {
         result.current.messages[1].response.message
     ).toBe("Fideos con salsa rápida listos");
   });
+
+  it("permite confirmar una transcripción sin texto ni archivos y sugiere grabar de nuevo ante 400", async () => {
+    const sendStreamMock = vi
+      .fn<ChatApiClient["sendMessageStream"]>()
+      .mockResolvedValueOnce({
+        conversationId: "conv-audio",
+        kind: "recipes",
+        message: "Recetas listas",
+        transcript: null,
+        ingredients: ["arroz", "huevos"],
+        uncertainIngredients: [],
+        recipes: [],
+      })
+      .mockRejectedValueOnce(
+        new ApiError({
+          status: 400,
+          detail: "No hay una transcripción pendiente para confirmar.",
+          retryable: false,
+        })
+      );
+
+    const apiClient: ChatApiClient = {
+      sendMessageStream: sendStreamMock,
+      resetConversation: vi.fn().mockResolvedValue(undefined),
+    };
+
+    const { result } = renderHook(() => useChat({ apiClient }));
+
+    await act(async () => {
+      await result.current.sendMessage({
+        text: "",
+        files: [],
+        confirmTranscript: true,
+      });
+    });
+
+    expect(sendStreamMock).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        text: "",
+        files: [],
+        confirmTranscript: true,
+      }),
+      expect.any(Function),
+      expect.any(AbortSignal)
+    );
+    expect(result.current.messages[0].role).toBe("user");
+    if (result.current.messages[0].role === "user") {
+      expect(result.current.messages[0].text).toBe("Sí, es eso");
+    }
+
+    await act(async () => {
+      await result.current.sendMessage({
+        text: "",
+        files: [],
+        confirmTranscript: true,
+      });
+    });
+
+    expect(result.current.status).toBe("error");
+    expect(result.current.error?.message).toBe(
+      "No hay una transcripción pendiente para confirmar."
+    );
+    expect(result.current.error?.suggestReRecord).toBe(true);
+  });
 });

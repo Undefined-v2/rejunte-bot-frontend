@@ -18,6 +18,7 @@ interface MessageListProps {
   onDismissError: () => void;
   onSelectExample: (text: string) => void;
   onQuickReply: (text: string) => void;
+  onConfirmTranscript: (correctedText?: string) => void;
   onOpenCamera: () => void;
   onStartRecording: () => void;
   onFocusInput: () => void;
@@ -34,6 +35,7 @@ export function MessageList({
   onDismissError,
   onSelectExample,
   onQuickReply,
+  onConfirmTranscript,
   onOpenCamera,
   onStartRecording,
   onFocusInput,
@@ -62,7 +64,13 @@ export function MessageList({
               onSelectExample={onSelectExample}
               onOpenCamera={onOpenCamera}
             />
-            {error && <ErrorBanner error={error} onDismiss={onDismissError} />}
+            {error && (
+              <ErrorBanner
+                error={error}
+                onDismiss={onDismissError}
+                onStartRecording={onStartRecording}
+              />
+            )}
           </>
         ) : (
           <div className="flex flex-col">
@@ -98,6 +106,7 @@ export function MessageList({
                   isLastMessage={isLastMessage}
                   isSending={status === "sending"}
                   onQuickReply={onQuickReply}
+                  onConfirmTranscript={onConfirmTranscript}
                   onOpenCamera={onOpenCamera}
                   onStartRecording={onStartRecording}
                   onFocusInput={onFocusInput}
@@ -111,7 +120,13 @@ export function MessageList({
               <ThinkingIndicator progress={progress} onCancel={onCancel} />
             )}
 
-            {error && <ErrorBanner error={error} onDismiss={onDismissError} />}
+            {error && (
+              <ErrorBanner
+                error={error}
+                onDismiss={onDismissError}
+                onStartRecording={onStartRecording}
+              />
+            )}
           </div>
         )}
 
